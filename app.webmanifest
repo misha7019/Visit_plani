@@ -1,0 +1,16 @@
+{
+  "name": "Visit Plani",
+  "short_name": "Visit Plani",
+  "description": "Evidencia de terreno: foto, marcas y título.",
+  "lang": "es-CL",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#f3f4f0",
+  "theme_color": "#16211d",
+  "icons": [
+    { "src": "viga-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any maskable" },
+    { "src": "viga-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }
+  ]
+}

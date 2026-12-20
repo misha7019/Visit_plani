@@ -5,9 +5,9 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#16211d">
 <title>Visit Plani</title>
-<link rel="manifest" href="manifest.webmanifest">
-<link rel="icon" href="icon-192.png">
-<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="manifest" href="app.webmanifest">
+<link rel="icon" href="viga-192.png">
+<link rel="apple-touch-icon" href="viga-192.png">
 <style>
 :root{--tinta:#16211d;--papel:#f3f4f0;--blanco:#fff;--linea:#d3d7cf;--gris:#58635d;--senal:#ffc800;--rojo:#b3261e}
 *{box-sizing:border-box;margin:0}
@@ -23,10 +23,14 @@ svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-l
 .barra{background:var(--tinta);color:#fff;display:flex;align-items:center;gap:4px;padding:calc(6px + env(safe-area-inset-top)) 8px 6px;min-height:60px}
 .barra h1{font-size:20px;font-weight:700;padding:0 8px}
 .der{margin-left:auto;min-height:48px;padding:0 12px;display:flex;align-items:center;gap:8px;font-weight:600}
+.guardar{min-height:44px;padding:0 16px;border-radius:11px;background:var(--senal);color:var(--tinta);font-weight:700;margin-right:4px}
+.auto{font-size:14px;color:var(--gris);margin-top:-8px}
 .ver{margin-left:auto;padding-right:10px;font-size:14px;color:#b6c1bb}
 .ico{width:48px;height:48px;display:grid;place-items:center;border-radius:12px;flex:none}
 .grande{min-height:60px;padding:0 20px;border-radius:14px;font-weight:700;font-size:18px;display:flex;align-items:center;justify-content:center;gap:10px;background:var(--senal);color:var(--tinta);flex:1}
 .segundo{background:transparent;border:2px solid currentColor}
+.pie .grande{padding:0 8px;white-space:nowrap}
+@media(max-width:400px){#tarjeta .barra{gap:0;padding-right:4px}#tarjeta .barra h1{font-size:18px;padding:0 2px}#tarjeta .der{padding:0 10px;gap:6px}.guardar{padding:0 13px}.pie .grande{font-size:17px}}
 .pie{position:sticky;bottom:0;display:flex;gap:10px;padding:12px 16px calc(12px + env(safe-area-inset-bottom));background:var(--papel);border-top:1px solid var(--linea)}
 .lista{flex:1;padding:8px 16px 20px;list-style:none}
 .lista li{display:flex;align-items:center;gap:4px;border-bottom:1px solid var(--linea)}
@@ -90,21 +94,22 @@ dialog .acc{margin-top:16px}
 .centro{justify-content:center}
 .apilado{flex-direction:column}
 .apilado .grande{flex:none}
-#aviso{position:fixed;left:16px;right:16px;bottom:110px;background:#000e;color:#fff;border-radius:12px;padding:14px 16px;text-align:center;z-index:9}
+#aviso{position:fixed;left:16px;right:16px;top:calc(72px + env(safe-area-inset-top));background:#111;color:#fff;border-radius:12px;padding:14px 16px;text-align:center;z-index:9}
 </style>
 </head>
 <body>
 <section id="inicio" class="vista" hidden>
-  <header class="barra"><h1>Visit Plani</h1><span class="ver">Versión 4</span></header>
+  <header class="barra"><h1>Visit Plani</h1><span class="ver">Versión 5</span></header>
   <div class="vacio" id="vacio"><h2>Crea tu primer reporte</h2><p>Toma fotos, márcalas y graba lo que ves. El título es opcional.</p><p>Todo queda guardado solo en este celular.</p><p>Solo evidencia de terreno. No fotografíes documentos.</p></div>
   <ul class="lista" id="lista"></ul>
   <div class="pie"><button class="grande" id="nuevo"><svg><use href="#i-mas"/></svg>Crear reporte</button></div>
 </section>
 
 <section id="tarjeta" class="vista" hidden>
-  <header class="barra"><button class="ico volver" aria-label="Volver"><svg><use href="#i-atras"/></svg></button><h1>Reporte</h1><button class="der" id="a-inicio"><svg><use href="#i-casa"/></svg>Inicio</button></header>
+  <header class="barra"><button class="ico volver" aria-label="Volver"><svg><use href="#i-atras"/></svg></button><h1>Reporte</h1><button class="der" id="a-inicio"><svg><use href="#i-casa"/></svg>Inicio</button><button class="guardar" id="g-reporte">Guardar</button></header>
   <div class="cuerpo">
     <label>Título (opcional)<input class="campo" id="t-titulo" maxlength="80" autocomplete="off" enterkeyhint="done"></label>
+    <p class="auto">✓ Todo se guarda automáticamente</p>
     <p id="sin-fotos">Todavía no hay fotos. Toma la primera y después puedes marcarla y grabar audios.</p>
     <div class="fotos" id="fotos"></div>
     <div><button class="texto" id="galeria"><svg><use href="#i-img"/></svg>Agregar desde la galería</button></div>
@@ -127,12 +132,12 @@ dialog .acc{margin-top:16px}
     </div>
     <div class="col" id="colores" hidden></div>
     <button class="grande rojo" id="e-parar" hidden></button>
-    <div class="acc"><button class="grande" id="siguiente"><svg><use href="#i-cam"/></svg>Siguiente foto</button><button class="grande segundo" id="terminar" style="flex:.7">Terminar</button></div>
+    <div class="acc"><button class="grande" id="siguiente"><svg><use href="#i-cam"/></svg>Siguiente foto</button><button class="grande segundo" id="terminar" style="flex:.7">Guardar</button></div>
   </div>
 </section>
 
 <dialog id="d-texto"><form method="dialog"><h2>Etiqueta sobre la foto</h2><input class="campo" id="texto" maxlength="40" autocomplete="off" aria-label="Etiqueta" placeholder="Ej: Revisar"><div class="acc"><button type="button" class="grande segundo" data-cerrar>Cancelar</button><button class="grande" value="si">Poner</button></div></form></dialog>
-<dialog id="d-desc"><h2>Descripción</h2><textarea class="campo" id="desc" maxlength="4000" rows="6" aria-label="Descripción" placeholder="Qué viste, materiales, mano de obra…"></textarea><div class="acc"><button class="grande" data-cerrar>Listo</button></div></dialog>
+<dialog id="d-desc"><h2>Descripción</h2><textarea class="campo" id="desc" maxlength="4000" rows="6" aria-label="Descripción" placeholder="Qué viste, materiales, mano de obra…"></textarea><div class="acc"><button class="grande" data-cerrar>Guardar</button></div></dialog>
 <dialog id="d-conf"><form method="dialog"><h2 id="conf-t"></h2><p>No se puede recuperar.</p><div class="acc"><button type="button" class="grande segundo" data-cerrar>Cancelar</button><button class="grande" style="background:var(--rojo);color:#fff" value="si">Borrar</button></div></form></dialog>
 <dialog id="d-comp">
   <div id="c-todo"><h2>¿Qué quieres compartir?</h2><div class="acc apilado"><button class="grande" id="todo"></button><button class="grande segundo" id="ver-elegir">Elegir fotos</button><button class="texto centro" id="guardar-todo">Guardar las fotos en el celular</button><button class="texto centro" data-cerrar>Cerrar</button></div></div>
@@ -197,7 +202,7 @@ const porDefecto=t=>`Reporte ${t.n}, ${hora(t.creada)}`;
 const titulo=t=>(t.titulo||'').trim()||porDefecto(t);
 
 let tAviso;
-function avisar(m){$('aviso').textContent=m;$('aviso').hidden=false;clearTimeout(tAviso);tAviso=setTimeout(()=>$('aviso').hidden=true,3800);}
+function avisar(m){$('aviso').textContent=m;$('aviso').hidden=false;clearTimeout(tAviso);tAviso=setTimeout(()=>$("aviso").hidden=true,2600);}
 function fallo(e){console.error(e);avisar(e&&e.name==='QuotaExceededError'?'No queda espacio en el celular. Libera espacio y vuelve a intentar.':'No se pudo completar. Vuelve a intentar.');}
 
 /* ---------- Dibujo de marcas (coordenadas en píxeles de la foto) ---------- */
@@ -310,9 +315,13 @@ function ir(h,r){if(r)history.replaceState(history.state,'',h);else history.push
 function volver(){if(hondo())history.back();else ir('#/',true);}
 function aInicio(){if(hondo())history.go(-hondo());else ir('#/',true);}
 $('a-inicio').onclick=aInicio;
+$('g-reporte').onclick=()=>{
+  if(!fotosT.length&&!$('t-titulo').value.trim()){avisar('Agrega una foto o un título para guardar el reporte.');return;}
+  decir='✓ Reporte guardado';aInicio();
+};
 let urls=[];
 const url=b=>{const u=URL.createObjectURL(b);urls.push(u);return u;};
-let turno=0;
+let turno=0,decir='';
 async function ruta(){
   const yo=++turno;
   try{
@@ -327,7 +336,8 @@ async function ruta(){
     if(yo!==turno)return;
     for(const s of['inicio','tarjeta','editor'])$(s).hidden=s!==que;
     if(que==='editor')pintar();else{if(yo===turno&&que!==antes)scrollTo(0,0);document.querySelectorAll('.desc textarea').forEach(t=>t.ajustar());}
-  }catch(e){fallo(e);}
+    if(decir){avisar(decir);decir='';}
+  }catch(e){decir='';fallo(e);}
 }
 addEventListener('popstate',ruta);
 document.querySelectorAll('.volver').forEach(b=>b.onclick=()=>volver());
@@ -518,7 +528,7 @@ $('e-audio').onclick=()=>{
 };
 $('e-parar').onclick=()=>parar();
 $('siguiente').onclick=()=>camara(ed.t.id,true);
-$('terminar').onclick=()=>volver();
+$('terminar').onclick=()=>{decir='✓ Foto guardada';volver();};
 $('borrar-foto').onclick=async()=>{
   if(!await confirmar('¿Borrar esta foto?'))return;
   try{const e=ed,{f}=e;await parar();e.borrada=true;
