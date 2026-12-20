@@ -1,0 +1,472 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#16211d">
+<title>Visit Plani</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<style>
+:root{--tinta:#16211d;--papel:#f3f4f0;--blanco:#fff;--linea:#d3d7cf;--gris:#58635d;--senal:#ffc800;--rojo:#b3261e}
+*{box-sizing:border-box;margin:0}
+[hidden]{display:none!important}
+html,body{height:100%;overscroll-behavior:none}
+body{font:17px/1.4 system-ui,Roboto,sans-serif;color:var(--tinta);background:var(--papel);-webkit-tap-highlight-color:transparent}
+button,input{font:inherit;color:inherit}
+button{border:0;background:none;cursor:pointer;touch-action:manipulation}
+button:disabled{opacity:.35}
+:focus-visible{outline:3px solid #1769c4;outline-offset:2px}
+svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.vista{min-height:100dvh;display:flex;flex-direction:column}
+.barra{background:var(--tinta);color:#fff;display:flex;align-items:center;gap:4px;padding:calc(6px + env(safe-area-inset-top)) 8px 6px;min-height:60px}
+.barra h1{font-size:20px;font-weight:700;padding:0 8px}
+.ico{width:48px;height:48px;display:grid;place-items:center;border-radius:12px;flex:none}
+.grande{min-height:60px;padding:0 20px;border-radius:14px;font-weight:700;font-size:18px;display:flex;align-items:center;justify-content:center;gap:10px;background:var(--senal);color:var(--tinta);flex:1}
+.segundo{background:transparent;border:2px solid currentColor}
+.pie{position:sticky;bottom:0;display:flex;gap:10px;padding:12px 16px calc(12px + env(safe-area-inset-bottom));background:var(--papel);border-top:1px solid var(--linea)}
+.lista{flex:1;padding:8px 16px 20px;list-style:none}
+.fila{width:100%;display:flex;gap:14px;align-items:center;text-align:left;padding:12px 0;border-bottom:1px solid var(--linea)}
+.mini{width:76px;height:76px;border-radius:10px;object-fit:cover;background:#dfe2db;flex:none}
+.fila b{display:block;font-size:18px;line-height:1.25;overflow-wrap:anywhere}
+.fila span{color:var(--gris);font-size:15px}
+.vacio{flex:1;display:flex;flex-direction:column;justify-content:center;gap:12px;padding:32px 28px}
+.vacio h2{font-size:26px;line-height:1.2}
+.vacio p{color:var(--gris)}
+.campo{display:block;width:100%;min-height:56px;padding:8px 14px;border:2px solid var(--linea);border-radius:12px;background:#fff;font-size:19px}
+.cuerpo{flex:1;padding:16px;display:flex;flex-direction:column;gap:16px}
+.cuerpo label{font-size:15px;color:var(--gris);display:grid;gap:6px}
+.cuerpo label input{color:var(--tinta);font-weight:600}
+.fotos{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.fotos button{position:relative;aspect-ratio:1;border-radius:12px;overflow:hidden;background:#dfe2db;padding:0}
+.fotos img{width:100%;height:100%;object-fit:cover;display:block}
+.fotos span{position:absolute;left:8px;bottom:8px;background:var(--tinta);color:#fff;border-radius:7px;padding:2px 8px;font-size:14px}
+.texto{min-height:48px;padding:0 4px;font-weight:600;display:inline-flex;align-items:center;gap:8px}
+.peligro{color:var(--rojo)}
+#editor{height:100dvh;min-height:0;background:#0d1311;color:#fff}
+#editor .segundo{color:#fff}
+#editor .barra input{flex:1;min-width:0;height:46px;background:#26332e;border:0;border-radius:10px;padding:0 14px;color:#fff}
+#editor .barra input::placeholder{color:#b6c1bb}
+#lienzo-caja{flex:1;min-height:0;position:relative;overflow:hidden}
+#lienzo{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
+#ayuda{position:absolute;left:50%;top:10px;transform:translateX(-50%);background:#000c;padding:6px 14px;border-radius:20px;font-size:15px;pointer-events:none;white-space:nowrap}
+.panel{background:var(--tinta);padding:8px 10px calc(10px + env(safe-area-inset-bottom));display:grid;gap:8px}
+.herr{display:grid;grid-template-columns:repeat(5,1fr);gap:4px}
+.herr button{min-height:60px;border-radius:12px;display:grid;justify-items:center;align-content:center;gap:2px;font-size:13px}
+.herr button[aria-pressed=true]{background:#fff;color:var(--tinta)}
+.col{display:flex;justify-content:space-around}
+.col button{width:48px;height:48px;display:grid;place-items:center;border-radius:50%}
+.col i{width:32px;height:32px;border-radius:50%;background:var(--c);border:2px solid #0006}
+.col button[aria-pressed=true]{box-shadow:inset 0 0 0 3px #fff}
+.acc{display:flex;gap:10px}
+.acc .grande{padding:0 10px}
+dialog{border:0;border-radius:18px;padding:20px;width:min(440px,calc(100vw - 24px));margin:24px auto auto;max-height:calc(100dvh - 48px);overflow:auto;color:var(--tinta);background:#fff}
+dialog::backdrop{background:#000a}
+dialog h2{font-size:21px;margin-bottom:12px;line-height:1.25}
+dialog .acc{margin-top:16px}
+.elegir label{display:flex;align-items:center;gap:14px;min-height:72px;border-bottom:1px solid var(--linea);font-weight:600}
+.elegir input{width:26px;height:26px;accent-color:var(--tinta)}
+.elegir .mini{width:56px;height:56px}
+#nota-envio{margin-top:12px;font-size:15px;color:var(--gris)}
+.apilado{flex-direction:column}
+.apilado .grande{flex:none}
+#aviso{position:fixed;left:16px;right:16px;bottom:110px;background:#000e;color:#fff;border-radius:12px;padding:14px 16px;text-align:center;z-index:9}
+</style>
+</head>
+<body>
+<section id="inicio" class="vista" hidden>
+  <header class="barra"><h1>Visit Plani</h1></header>
+  <div class="vacio" id="vacio"><h2>Toma la primera foto</h2><p>Después puedes marcarla, ponerle título o seguir con la siguiente. Nada es obligatorio.</p><p>Todo queda guardado solo en este celular.</p><p>Solo evidencia de terreno. No fotografíes documentos.</p></div>
+  <ul class="lista" id="lista"></ul>
+  <div class="pie"><button class="grande" id="nuevo"><svg><use href="#i-cam"/></svg>Tomar foto</button></div>
+</section>
+
+<section id="tarjeta" class="vista" hidden>
+  <header class="barra"><button class="ico volver" aria-label="Volver"><svg><use href="#i-atras"/></svg></button><h1>Tarjeta</h1></header>
+  <div class="cuerpo">
+    <label>Título<input class="campo" id="t-titulo" maxlength="80" autocomplete="off" enterkeyhint="done"></label>
+    <div class="fotos" id="fotos"></div>
+    <div><button class="texto" id="galeria"><svg><use href="#i-img"/></svg>Agregar desde la galería</button><br>
+    <button class="texto peligro" id="borrar-tarjeta"><svg><use href="#i-bas"/></svg>Borrar tarjeta</button></div>
+  </div>
+  <div class="pie"><button class="grande segundo" id="otra"><svg><use href="#i-cam"/></svg>Otra foto</button><button class="grande" id="compartir"><svg><use href="#i-comp"/></svg>Compartir</button></div>
+</section>
+
+<section id="editor" class="vista" hidden>
+  <header class="barra"><button class="ico volver" aria-label="Volver"><svg><use href="#i-atras"/></svg></button><input id="e-titulo" aria-label="Título" maxlength="80" autocomplete="off" enterkeyhint="done"><button class="ico" id="borrar-foto" aria-label="Borrar foto"><svg><use href="#i-bas"/></svg></button></header>
+  <div id="lienzo-caja"><canvas id="lienzo"></canvas><div id="ayuda" hidden></div></div>
+  <div class="panel">
+    <div class="herr">
+      <button data-h="circulo" aria-pressed="false"><svg><use href="#i-circ"/></svg>Círculo</button>
+      <button data-h="flecha" aria-pressed="false"><svg><use href="#i-fle"/></svg>Flecha</button>
+      <button data-h="texto" aria-pressed="false"><svg><use href="#i-txt"/></svg>Texto</button>
+      <button id="deshacer" disabled><svg><use href="#i-des"/></svg>Deshacer</button>
+      <button id="quitar" disabled><svg><use href="#i-x"/></svg>Quitar</button>
+    </div>
+    <div class="col" id="colores"></div>
+    <div class="acc"><button class="grande" id="siguiente"><svg><use href="#i-cam"/></svg>Siguiente foto</button><button class="grande segundo" id="terminar" style="flex:.7">Terminar</button></div>
+  </div>
+</section>
+
+<dialog id="d-texto"><form method="dialog"><h2>Texto en la foto</h2><input class="campo" id="texto" maxlength="40" autocomplete="off" aria-label="Texto" placeholder="Ej: Revisar"><div class="acc"><button type="button" class="grande segundo" data-cerrar>Cancelar</button><button class="grande" value="si">Poner</button></div></form></dialog>
+<dialog id="d-conf"><form method="dialog"><h2 id="conf-t"></h2><p>No se puede recuperar.</p><div class="acc"><button type="button" class="grande segundo" data-cerrar>Cancelar</button><button class="grande" style="background:var(--rojo);color:#fff" value="si">Borrar</button></div></form></dialog>
+<dialog id="d-comp"><h2>¿Qué fotos quieres usar?</h2><div class="elegir" id="elegir"></div><p id="nota-envio"></p><div class="acc apilado"><button class="grande" id="enviar">Compartir</button><button class="grande segundo" id="guardar">Guardar en el celular</button><button class="texto" data-cerrar style="justify-content:center">Cerrar</button></div></dialog>
+<div id="aviso" role="status" hidden></div>
+<input type="file" id="f-cam" accept="image/*" capture="environment" hidden>
+<input type="file" id="f-gal" accept="image/*" multiple hidden>
+
+<svg hidden style="display:none">
+<symbol id="i-cam" viewBox="0 0 24 24"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></symbol>
+<symbol id="i-atras" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></symbol>
+<symbol id="i-img" viewBox="0 0 24 24"><path d="M4 5h16v14H4zM4 16l5-5 4 4 2-2 5 5"/></symbol>
+<symbol id="i-bas" viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></symbol>
+<symbol id="i-comp" viewBox="0 0 24 24"><circle cx="18" cy="5" r="2.5"/><circle cx="6" cy="12" r="2.5"/><circle cx="18" cy="19" r="2.5"/><path d="M8.3 10.8l7.4-4.5M8.3 13.2l7.4 4.5"/></symbol>
+<symbol id="i-circ" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/></symbol>
+<symbol id="i-fle" viewBox="0 0 24 24"><path d="M5 19L19 5M10 5h9v9"/></symbol>
+<symbol id="i-txt" viewBox="0 0 24 24"><path d="M5 7V5h14v2M12 5v14M9 19h6"/></symbol>
+<symbol id="i-des" viewBox="0 0 24 24"><path d="M8 5L4 9l4 4M4 9h10a5 5 0 010 10h-3"/></symbol>
+<symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol>
+</svg>
+
+<script>
+'use strict';
+const $=id=>document.getElementById(id);
+const COLORES=[['#e5231b','Rojo'],['#ffd400','Amarillo'],['#17a34a','Verde'],['#1f6fe5','Azul'],['#ffffff','Blanco']];
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
+
+/* ---------- Guardado en el celular ---------- */
+const abrirBD=new Promise((ok,mal)=>{
+  const r=indexedDB.open('visit_plani',1);
+  r.onupgradeneeded=()=>{r.result.createObjectStore('tarjetas',{keyPath:'id'});
+    r.result.createObjectStore('fotos',{keyPath:'id'}).createIndex('tarjeta','tarjeta');};
+  r.onsuccess=()=>ok(r.result);r.onerror=()=>mal(r.error);
+});
+async function bd(tiendas,modo,fn){
+  const d=await abrirBD;
+  return new Promise((ok,mal)=>{const t=d.transaction(tiendas,modo);const r=fn(t);
+    t.oncomplete=()=>ok(r&&r.result);t.onerror=t.onabort=()=>mal(t.error);});
+}
+const leer=(s,id)=>bd([s],'readonly',t=>t.objectStore(s).get(id));
+const todas=s=>bd([s],'readonly',t=>t.objectStore(s).getAll());
+const poner=(s,v)=>bd([s],'readwrite',t=>{t.objectStore(s).put(v)});
+/* Cambia solo algunos campos, sin pisar los demás */
+const cambiar=(s,id,c)=>bd([s],'readwrite',t=>{const o=t.objectStore(s),r=o.get(id);r.onsuccess=()=>{if(r.result)o.put(Object.assign(r.result,c))}});
+const fotosDe=async id=>(await bd(['fotos'],'readonly',t=>t.objectStore('fotos').index('tarjeta').getAll(id))).sort((a,b)=>a.creada-b.creada);
+
+const hora=d=>new Date(d).toLocaleTimeString('es-CL',{hour:'2-digit',minute:'2-digit',hour12:false});
+const fecha=d=>new Date(d).toLocaleDateString('es-CL',{day:'2-digit',month:'2-digit',year:'numeric'});
+const porDefecto=t=>`Hallazgo ${t.n}, ${hora(t.creada)}`;
+const titulo=t=>(t.titulo||'').trim()||porDefecto(t);
+
+let tAviso;
+function avisar(m){$('aviso').textContent=m;$('aviso').hidden=false;clearTimeout(tAviso);tAviso=setTimeout(()=>$('aviso').hidden=true,3800);}
+function fallo(e){console.error(e);avisar(e&&e.name==='QuotaExceededError'?'No queda espacio en el celular. Libera espacio y vuelve a intentar.':'No se pudo completar. Vuelve a intentar.');}
+
+/* ---------- Dibujo de marcas (coordenadas en píxeles de la foto) ---------- */
+const letra=s=>`700 ${s}px system-ui,Roboto,sans-serif`;
+const medidor=document.createElement('canvas').getContext('2d');
+function cajaTexto(m){medidor.font=letra(100);return{x:m.x,y:m.y,w:(medidor.measureText(m.t).width/100+.7)*m.s,h:m.s*1.5};}
+function dibujarMarca(c,m,base){
+  const g=Math.max(base*.006,2);
+  c.save();c.lineCap='round';c.lineJoin='round';
+  if(m.k==='texto'){
+    const b=cajaTexto(m);c.fillStyle=m.c;c.beginPath();c.roundRect(b.x,b.y,b.w,b.h,m.s*.25);c.fill();
+    c.strokeStyle='#0008';c.lineWidth=g*.3;c.stroke();
+    c.fillStyle=(m.c==='#ffd400'||m.c==='#ffffff')?'#111':'#fff';c.font=letra(m.s);c.textBaseline='middle';c.fillText(m.t,b.x+m.s*.35,b.y+b.h*.53);
+  }else{
+    c.beginPath();
+    if(m.k==='circulo')c.ellipse((m.x1+m.x2)/2,(m.y1+m.y2)/2,Math.max(Math.abs(m.x2-m.x1)/2,1),Math.max(Math.abs(m.y2-m.y1)/2,1),0,0,7);
+    else{
+      const a=Math.atan2(m.y2-m.y1,m.x2-m.x1),L=Math.min(base*.045,Math.hypot(m.x2-m.x1,m.y2-m.y1)*.5);
+      c.moveTo(m.x1,m.y1);c.lineTo(m.x2,m.y2);
+      for(const s of[-.5,.5]){c.moveTo(m.x2,m.y2);c.lineTo(m.x2-L*Math.cos(a+s),m.y2-L*Math.sin(a+s));}
+    }
+    c.strokeStyle='#000a';c.lineWidth=g*1.7;c.stroke();c.strokeStyle=m.c;c.lineWidth=g;c.stroke();
+  }
+  c.restore();
+}
+async function cargar(blob,max){
+  const u=URL.createObjectURL(blob);
+  try{const im=new Image();im.src=u;await im.decode();
+    const w=im.naturalWidth,h=im.naturalHeight,k=Math.min(1,max/Math.max(w,h));
+    const c=document.createElement('canvas');c.width=Math.round(w*k);c.height=Math.round(h*k);
+    c.getContext('2d').drawImage(im,0,0,c.width,c.height);return{c,w,h};
+  }finally{URL.revokeObjectURL(u);}
+}
+const aBlob=(c,q)=>new Promise((ok,mal)=>c.toBlob(b=>b?ok(b):mal(new Error('imagen')),'image/jpeg',q));
+function unir(lienzo,f){const x=lienzo.getContext('2d'),k=lienzo.width/f.w;x.save();x.scale(k,k);for(const m of f.marcas)dibujarMarca(x,m,Math.max(f.w,f.h));x.restore();return lienzo;}
+async function miniatura(origen,f){
+  const k=360/Math.max(f.w,f.h),c=document.createElement('canvas');c.width=Math.max(1,Math.round(f.w*k));c.height=Math.max(1,Math.round(f.h*k));
+  c.getContext('2d').drawImage(origen,0,0,c.width,c.height);return aBlob(unir(c,f),.8);
+}
+
+/* ---------- Recibir fotos ---------- */
+let destino=null,reemplazar=false;
+function camara(id,r){destino=id;reemplazar=!!r;$('f-cam').value='';$('f-cam').click();}
+async function agregar(archivo,idTarjeta){
+  const blob=new Blob([await archivo.arrayBuffer()],{type:archivo.type||'image/jpeg'});
+  const {c,w,h}=await cargar(blob,1024);
+  const f={id:uid(),tarjeta:idTarjeta,creada:Date.now(),original:blob,w,h,marcas:[]};
+  f.mini=await miniatura(c,f);
+  let nueva=null;
+  if(!idTarjeta){const n=(await todas('tarjetas')).reduce((a,t)=>Math.max(a,t.n),0)+1;
+    nueva={id:uid(),n,titulo:'',creada:f.creada};f.tarjeta=nueva.id;}
+  await bd(['tarjetas','fotos'],'readwrite',t=>{if(nueva)t.objectStore('tarjetas').put(nueva);t.objectStore('fotos').put(f);});
+  if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{});
+  return f;
+}
+$('f-cam').onchange=async e=>{
+  const a=e.target.files[0];if(!a)return;
+  try{const f=await agregar(a,destino);ir('#/f/'+f.id,reemplazar);}catch(x){fallo(x);}
+};
+$('f-gal').onchange=async e=>{
+  const l=[...e.target.files];if(!l.length)return;
+  try{let f;for(const a of l)f=await agregar(a,destino);if(l.length===1)ir('#/f/'+f.id);else await ruta();}catch(x){fallo(x);await ruta();}
+};
+
+/* ---------- Navegación: respeta el botón Atrás ---------- */
+let pasos=0;
+function ir(h,r){if(r){history.replaceState(null,'',h);ruta();}else{pasos++;location.hash=h;}}
+function volver(alt){if(pasos>0){pasos--;history.back();}else{history.replaceState(null,'',alt||'#/');ruta();}}
+let urls=[];
+const url=b=>{const u=URL.createObjectURL(b);urls.push(u);return u;};
+let turno=0;
+async function ruta(){
+  const yo=++turno;
+  try{
+    await cerrarEditor();
+    const[,v,id]=location.hash.split('/');
+    const f=v==='f'&&await leer('fotos',id),t=v==='t'?await leer('tarjetas',id):f&&await leer('tarjetas',f.tarjeta);
+    if(yo!==turno)return;
+    const que=f&&t?'editor':t?'tarjeta':'inicio';
+    if(que==='inicio')pasos=0;
+    urls.forEach(u=>URL.revokeObjectURL(u));urls=[];
+    if(que==='editor')await verEditor(f,t);else if(que==='tarjeta')await verTarjeta(t);else await verInicio();
+    if(yo!==turno)return;
+    for(const s of['inicio','tarjeta','editor'])$(s).hidden=s!==que;
+    if(que==='editor')pintar();else scrollTo(0,0);
+  }catch(e){fallo(e);}
+}
+addEventListener('hashchange',ruta);
+document.querySelectorAll('.volver').forEach(b=>b.onclick=()=>volver());
+document.querySelectorAll('[data-cerrar]').forEach(b=>b.onclick=()=>b.closest('dialog').close(''));
+
+/* ---------- Inicio ---------- */
+async function verInicio(){
+  const ts=(await todas('tarjetas')).sort((a,b)=>b.creada-a.creada),filas=[];
+  for(const t of ts){
+    const fs=await fotosDe(t.id),li=document.createElement('li'),b=document.createElement('button');b.className='fila';
+    const im=document.createElement('img');im.className='mini';im.alt='';if(fs[0])im.src=url(fs[0].mini);
+    const d=document.createElement('div'),n=document.createElement('b'),s=document.createElement('span');
+    n.textContent=titulo(t);s.textContent=`${fs.length} ${fs.length===1?'foto':'fotos'} · ${fecha(t.creada)}, ${hora(t.creada)}`;
+    d.append(n,s);b.append(im,d);b.onclick=()=>ir('#/t/'+t.id);li.append(b);filas.push(li);
+  }
+  $('lista').replaceChildren(...filas);$('lista').hidden=!ts.length;$('vacio').hidden=!!ts.length;
+}
+$('nuevo').onclick=()=>camara(null);
+
+/* ---------- Tarjeta ---------- */
+let actual=null,fotosT=[];
+async function verTarjeta(t){
+  actual=t;fotosT=await fotosDe(t.id);
+  $('t-titulo').value=t.titulo;$('t-titulo').placeholder=porDefecto(t);
+  $('fotos').replaceChildren(...fotosT.map((f,i)=>{
+    const b=document.createElement('button'),im=document.createElement('img'),s=document.createElement('span');
+    im.src=url(f.mini);im.alt='';s.textContent='Foto '+(i+1);b.append(im,s);b.onclick=()=>ir('#/f/'+f.id);return b;}));
+  $('compartir').disabled=!fotosT.length;
+}
+function campoTitulo(el,cual){
+  el.oninput=()=>{const t=cual();t.titulo=el.value;cambiar('tarjetas',t.id,{titulo:el.value}).catch(fallo);};
+  el.onkeydown=e=>{if(e.key==='Enter')el.blur();};
+}
+campoTitulo($('t-titulo'),()=>actual);
+$('otra').onclick=()=>camara(actual.id);
+$('galeria').onclick=()=>{destino=actual.id;$('f-gal').value='';$('f-gal').click();};
+function confirmar(m){$('conf-t').textContent=m;const d=$('d-conf');d.returnValue='';d.showModal();return new Promise(r=>d.addEventListener('close',()=>r(d.returnValue==='si'),{once:true}));}
+$('borrar-tarjeta').onclick=async()=>{
+  const n=fotosT.length;if(!await confirmar(`¿Borrar esta tarjeta y ${n===1?'su foto':`sus ${n} fotos`}?`))return;
+  try{await bd(['tarjetas','fotos'],'readwrite',t=>{t.objectStore('tarjetas').delete(actual.id);for(const f of fotosT)t.objectStore('fotos').delete(f.id);});volver();}catch(e){fallo(e);}
+};
+
+/* ---------- Editor ---------- */
+let ed=null,herr=null,color=COLORES[0][0];
+const L=$('lienzo'),cx=L.getContext('2d');
+async function verEditor(f,t){
+  const{c}=await cargar(f.original,2048);
+  ed={f,t,foto:c,sel:null,hist:[],cambio:false};actual=t;
+  $('e-titulo').value=t.titulo;$('e-titulo').placeholder=porDefecto(t);elegirHerr(null);
+}
+campoTitulo($('e-titulo'),()=>ed.t);
+async function cerrarEditor(){
+  if(!ed)return;const e=ed;ed=null;
+  if(e.cambio&&!e.borrada)await cambiar('fotos',e.f.id,{marcas:e.f.marcas,mini:await miniatura(e.foto,e.f)});
+}
+function encuadre(){const r=$('lienzo-caja').getBoundingClientRect(),k=Math.min(r.width/ed.f.w,r.height/ed.f.h);return{r,k,x:(r.width-ed.f.w*k)/2,y:(r.height-ed.f.h*k)/2};}
+function manillas(m){
+  if(m.k==='circulo')return[['x1','y1'],['x2','y1'],['x1','y2'],['x2','y2']].map(([a,b])=>({x:m[a],y:m[b],a,b}));
+  if(m.k==='flecha')return[{x:m.x1,y:m.y1,a:'x1',b:'y1'},{x:m.x2,y:m.y2,a:'x2',b:'y2'}];
+  const c=cajaTexto(m);return[{x:c.x+c.w,y:c.y+c.h,a:'s'}];
+}
+function pintar(){
+  if(!ed||$('editor').hidden)return;
+  const{r,k,x,y}=encuadre(),p=devicePixelRatio||1,W=Math.round(r.width*p),H=Math.round(r.height*p);
+  if(L.width!==W||L.height!==H){L.width=W;L.height=H;}
+  cx.setTransform(1,0,0,1,0,0);cx.clearRect(0,0,W,H);cx.setTransform(p*k,0,0,p*k,p*x,p*y);
+  cx.drawImage(ed.foto,0,0,ed.f.w,ed.f.h);
+  for(const m of ed.f.marcas)dibujarMarca(cx,m,Math.max(ed.f.w,ed.f.h));
+  if(ed.sel){
+    if(ed.sel.k!=='flecha'){const m=ed.sel,b=m.k==='texto'?cajaTexto(m):{x:m.x1,y:m.y1,w:m.x2-m.x1,h:m.y2-m.y1};
+      cx.setLineDash([6/k,5/k]);cx.lineWidth=1.5/k;cx.strokeStyle='#fff';cx.strokeRect(b.x,b.y,b.w,b.h);cx.setLineDash([]);}
+    for(const h of manillas(ed.sel)){cx.beginPath();cx.arc(h.x,h.y,9/k,0,7);cx.fillStyle='#fff';cx.fill();cx.lineWidth=2.5/k;cx.strokeStyle='#16211d';cx.stroke();}
+  }
+  $('quitar').disabled=!ed.sel;$('deshacer').disabled=!ed.hist.length;
+  document.querySelectorAll('#colores button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.c===(ed.sel?ed.sel.c:color)));
+}
+new ResizeObserver(pintar).observe($('lienzo-caja'));
+const foto=()=>JSON.stringify(ed.f.marcas);
+function recordar(antes){ed.hist.push(antes);}
+function guardarMarcas(){ed.cambio=true;pintar();cambiar('fotos',ed.f.id,{marcas:ed.f.marcas}).catch(fallo);
+  clearTimeout(tMini);const e=ed;tMini=setTimeout(async()=>{if(ed===e&&!e.borrada)cambiar('fotos',e.f.id,{mini:await miniatura(e.foto,e.f)}).catch(fallo);},500);}
+function toca(m,x,y,tol){
+  if(m.k==='texto'){const b=cajaTexto(m);return x>b.x-tol/2&&x<b.x+b.w+tol/2&&y>b.y-tol/2&&y<b.y+b.h+tol/2;}
+  if(m.k==='flecha'){const dx=m.x2-m.x1,dy=m.y2-m.y1,q=Math.max(0,Math.min(1,((x-m.x1)*dx+(y-m.y1)*dy)/(dx*dx+dy*dy||1)));return Math.hypot(x-m.x1-q*dx,y-m.y1-q*dy)<tol;}
+  const rx=Math.abs(m.x2-m.x1)/2||1,ry=Math.abs(m.y2-m.y1)/2||1,d=Math.hypot((x-(m.x1+m.x2)/2)/rx,(y-(m.y1+m.y2)/2)/ry);
+  return Math.abs(d-1)*Math.min(rx,ry)<tol||(m===ed.sel&&d<1);
+}
+/* Evita que un trazo rápido se coma el siguiente toque */
+L.addEventListener('touchstart',e=>e.preventDefault(),{passive:false});
+let g=null,tMini;
+const punto=e=>{const{r,k,x,y}=encuadre();return{x:(e.clientX-r.left-x)/k,y:(e.clientY-r.top-y)/k,k};};
+const dentro=(v,max)=>Math.max(0,Math.min(max,v));
+L.onpointerdown=e=>{
+  if(!ed||g||!e.isPrimary)return;document.activeElement.blur();
+  const p=punto(e),tol=22/p.k;L.setPointerCapture(e.pointerId);
+  g={x0:p.x,y0:p.y,antes:foto(),movio:false,previa:ed.sel};
+  if(ed.sel){const h=manillas(ed.sel).find(h=>Math.hypot(h.x-p.x,h.y-p.y)<tol*1.2);if(h){g.m=ed.sel;g.h=h;g.o={...ed.sel};return;}}
+  const orden=[...ed.f.marcas].reverse(),m=(ed.sel&&toca(ed.sel,p.x,p.y,tol))?ed.sel:orden.find(m=>toca(m,p.x,p.y,tol));
+  if(m){g.m=m;g.o={...m};ed.sel=m;}else{g.nuevo=true;ed.sel=null;}
+  pintar();
+};
+L.onpointermove=e=>{
+  if(!g||!ed||!e.isPrimary)return;const p=punto(e),dx=p.x-g.x0,dy=p.y-g.y0,W=ed.f.w,H=ed.f.h;
+  if(!g.movio&&Math.hypot(dx,dy)*p.k<8)return;g.movio=true;
+  if(g.nuevo){
+    if(herr!=='circulo'&&herr!=='flecha')return;
+    if(!g.m){g.m={k:herr,c:color,x1:dentro(g.x0,W),y1:dentro(g.y0,H)};ed.f.marcas.push(g.m);}
+    g.m.x2=dentro(p.x,W);g.m.y2=dentro(p.y,H);
+  }else if(g.h){
+    if(g.h.a==='s')g.m.s=Math.max(Math.max(W,H)*.015,Math.min(Math.max(W,H)*.2,g.o.s*(1+dx/cajaTexto(g.o).w)));
+    else{g.m[g.h.a]=dentro(p.x,W);g.m[g.h.b]=dentro(p.y,H);}
+  }else if(g.m.k==='texto'){const b=cajaTexto(g.m);g.m.x=dentro(g.o.x+dx,Math.max(0,W-b.w));g.m.y=dentro(g.o.y+dy,Math.max(0,H-b.h));}
+  else{const mx=Math.max(-Math.min(g.o.x1,g.o.x2),Math.min(W-Math.max(g.o.x1,g.o.x2),dx)),my=Math.max(-Math.min(g.o.y1,g.o.y2),Math.min(H-Math.max(g.o.y1,g.o.y2),dy));
+    g.m.x1=g.o.x1+mx;g.m.x2=g.o.x2+mx;g.m.y1=g.o.y1+my;g.m.y2=g.o.y2+my;}
+  pintar();
+};
+L.onpointerup=async e=>{
+  if(!g||!ed||!e.isPrimary)return;const q=g;g=null;const W=ed.f.w,H=ed.f.h;
+  if(q.movio){if(q.m){if(q.nuevo)ed.sel=q.m;recordar(q.antes);guardarMarcas();}$('ayuda').hidden=true;return;}
+  if(q.nuevo){
+    if(q.previa||!herr||q.x0<0||q.y0<0||q.x0>W||q.y0>H){pintar();return;}
+    const R=Math.min(W,H)*.13;let m;
+    if(herr==='texto'){const t=await pedirTexto('');if(!t||!ed)return;m={k:'texto',c:color,t,x:q.x0,y:q.y0,s:Math.max(W,H)*.032};
+      let b=cajaTexto(m);if(b.w>W*.95){m.s*=W*.95/b.w;b=cajaTexto(m);}m.x=dentro(m.x,W-b.w);m.y=dentro(m.y,H-b.h);}
+    else if(herr==='circulo')m={k:'circulo',c:color,x1:dentro(q.x0-R,W),y1:dentro(q.y0-R,H),x2:dentro(q.x0+R,W),y2:dentro(q.y0+R,H)};
+    else{const sx=q.x0>R*1.5?-1:1,sy=q.y0<H-R*1.5?1:-1;m={k:'flecha',c:color,x1:q.x0+sx*R*1.4,y1:q.y0+sy*R*1.4,x2:q.x0,y2:q.y0};}
+    ed.f.marcas.push(m);ed.sel=m;recordar(q.antes);guardarMarcas();$('ayuda').hidden=true;
+  }else if(q.m&&q.m.k==='texto'&&q.previa===q.m&&!q.h){const t=await pedirTexto(q.m.t);if(t&&ed&&t!==q.m.t){q.m.t=t;recordar(q.antes);guardarMarcas();}}
+};
+L.onpointercancel=()=>{if(g&&ed){ed.f.marcas=JSON.parse(g.antes);ed.sel=null;}g=null;pintar();};
+function pedirTexto(v){const d=$('d-texto');$('texto').value=v;d.returnValue='';d.showModal();$('texto').focus();
+  return new Promise(r=>d.addEventListener('close',()=>r(d.returnValue==='si'?$('texto').value.trim():''),{once:true}));}
+function elegirHerr(h){
+  herr=h;document.querySelectorAll('[data-h]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.h===h));
+  $('ayuda').hidden=!h;$('ayuda').textContent=h==='texto'?'Toca donde va el texto':h==='flecha'?'Arrastra hacia lo que quieres señalar':'Arrastra sobre lo que quieres marcar';
+  if(ed){ed.sel=null;pintar();}
+}
+document.querySelectorAll('[data-h]').forEach(b=>b.onclick=()=>elegirHerr(herr===b.dataset.h?null:b.dataset.h));
+$('colores').append(...COLORES.map(([c,n])=>{const b=document.createElement('button'),i=document.createElement('i');b.dataset.c=c;b.setAttribute('aria-label',n);i.style.setProperty('--c',c);b.append(i);
+  b.onclick=()=>{color=c;if(ed.sel&&ed.sel.c!==c){const a=foto();ed.sel.c=c;recordar(a);guardarMarcas();}else pintar();};return b;}));
+$('deshacer').onclick=()=>{if(!ed.hist.length)return;ed.f.marcas=JSON.parse(ed.hist.pop());ed.sel=null;guardarMarcas();};
+$('quitar').onclick=()=>{if(!ed.sel)return;const a=foto();ed.f.marcas.splice(ed.f.marcas.indexOf(ed.sel),1);ed.sel=null;recordar(a);guardarMarcas();};
+$('siguiente').onclick=()=>camara(ed.t.id,true);
+$('terminar').onclick=()=>volver();
+$('borrar-foto').onclick=async()=>{
+  if(!await confirmar('¿Borrar esta foto?'))return;
+  try{const{f,t}=ed,quedan=(await fotosDe(t.id)).length-1;ed.borrada=true;
+    await bd(['tarjetas','fotos'],'readwrite',x=>{x.objectStore('fotos').delete(f.id);if(!quedan)x.objectStore('tarjetas').delete(t.id);});volver();}catch(e){fallo(e);}
+};
+
+/* ---------- Compartir y guardar ---------- */
+let listo=null,prep=0;
+const nombre=t=>(titulo(t).normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^\w\- ]+/g,'').trim().replace(/\s+/g,'_')||'tarjeta').slice(0,60);
+function lineas(c,t,ancho){
+  const out=[];let a='';
+  for(let p of t.split(/\s+/)){
+    while(c.measureText(p).width>ancho){let i=p.length;while(i>1&&c.measureText(p.slice(0,i)).width>ancho)i--;if(a){out.push(a);a='';}out.push(p.slice(0,i));p=p.slice(i);}
+    const n=a?a+' '+p:p;if(c.measureText(n).width>ancho){out.push(a);a=p;}else a=n;}
+  if(a)out.push(a);return out;
+}
+async function hoja(f,t,i,n){
+  const im=unir((await cargar(f.original,1600)).c,f),W=Math.max(im.width,900),m=36,c=document.createElement('canvas'),x=c.getContext('2d');
+  x.font=letra(44);const ls=lineas(x,titulo(t),W-2*m),cab=m*2+ls.length*54,ih=Math.round(im.height*W/im.width);
+  c.width=W;c.height=cab+ih+84;x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);
+  x.fillStyle='#16211d';x.font=letra(44);x.textBaseline='middle';ls.forEach((l,j)=>x.fillText(l,m,m+27+j*54));
+  x.drawImage(im,0,cab,W,ih);x.font='400 30px system-ui,Roboto,sans-serif';x.fillStyle='#444';
+  x.fillText((n>1?`Foto ${i} de ${n}  ·  `:'')+`${fecha(f.creada)}, ${hora(f.creada)}`,m,cab+ih+44);
+  return{blob:await aBlob(c,.86),w:c.width,h:c.height};
+}
+async function pdf(hs){
+  const enc=new TextEncoder(),partes=[],pos=[];let len=0;
+  const ap=d=>{const b=typeof d==='string'?enc.encode(d):d;partes.push(b);len+=b.length;};
+  const obj=(i,d,bin)=>{pos[i]=len;ap(`${i} 0 obj\n${d}`);if(bin){ap('\nstream\n');ap(bin);ap('\nendstream');}ap('\nendobj\n');};
+  ap('%PDF-1.4\n');obj(1,'<</Type/Catalog/Pages 2 0 R>>');
+  obj(2,`<</Type/Pages/Count ${hs.length}/Kids[${hs.map((_,i)=>`${3+i*3} 0 R`).join(' ')}]>>`);
+  for(let i=0;i<hs.length;i++){
+    const h=hs[i],a=3+i*3,w=595,al=+(595*h.h/h.w).toFixed(2),img=new Uint8Array(await h.blob.arrayBuffer()),s=enc.encode(`q ${w} 0 0 ${al} 0 0 cm /I Do Q`);
+    obj(a,`<</Type/Page/Parent 2 0 R/MediaBox[0 0 ${w} ${al}]/Resources<</XObject<</I ${a+1} 0 R>>>>/Contents ${a+2} 0 R>>`);
+    obj(a+1,`<</Type/XObject/Subtype/Image/Width ${h.w}/Height ${h.h}/ColorSpace/DeviceRGB/BitsPerComponent 8/Filter/DCTDecode/Length ${img.length}>>`,img);
+    obj(a+2,`<</Length ${s.length}>>`,s);
+  }
+  const x=len,n=3+hs.length*3;
+  ap(`xref\n0 ${n}\n0000000000 65535 f \n`+pos.slice(1).map(p=>String(p).padStart(10,'0')+' 00000 n \n').join('')+`trailer\n<</Size ${n}/Root 1 0 R>>\nstartxref\n${x}\n%%EOF`);
+  return new Blob(partes,{type:'application/pdf'});
+}
+const elegidas=()=>[...document.querySelectorAll('#elegir input')].map((c,i)=>c.checked?fotosT[i]:null).filter(Boolean);
+/* El archivo se prepara antes: el celular exige compartir justo al tocar el botón */
+async function preparar(){
+  const yo=++prep,fs=elegidas(),t=actual;listo=null;$('enviar').disabled=true;$('guardar').disabled=!fs.length;
+  if(!fs.length){$('enviar').textContent='Compartir';$('nota-envio').textContent='Elige al menos una foto.';return;}
+  $('enviar').textContent='Preparando…';$('nota-envio').textContent=fs.length===1?'Se comparte como una imagen con su título.':`Se comparten juntas en un PDF de ${fs.length} páginas.`;
+  try{
+    const hs=[];for(let i=0;i<fs.length;i++){hs.push(await hoja(fs[i],t,i+1,fs.length));if(yo!==prep)return;}
+    const a=fs.length===1?new File([hs[0].blob],nombre(t)+'.jpg',{type:'image/jpeg'}):new File([await pdf(hs)],nombre(t)+'.pdf',{type:'application/pdf'});
+    if(yo!==prep)return;listo=a;$('enviar').disabled=false;$('enviar').textContent='Compartir';
+  }catch(e){if(yo===prep){$('enviar').textContent='Compartir';fallo(e);}}
+}
+$('compartir').onclick=()=>{
+  $('elegir').replaceChildren(...fotosT.map((f,i)=>{const l=document.createElement('label'),c=document.createElement('input'),im=document.createElement('img');
+    c.type='checkbox';c.checked=true;c.onchange=preparar;im.className='mini';im.alt='';im.src=url(f.mini);l.append(c,im,'Foto '+(i+1));return l;}));
+  $('d-comp').showModal();preparar();
+};
+$('d-comp').addEventListener('close',()=>{prep++;listo=null;});
+function bajar(a){const l=document.createElement('a'),u=URL.createObjectURL(a);l.href=u;l.download=a.name;document.body.append(l);l.click();l.remove();setTimeout(()=>URL.revokeObjectURL(u),60000);}
+$('enviar').onclick=async()=>{
+  if(!listo)return;
+  if(navigator.canShare&&navigator.canShare({files:[listo]})){
+    try{await navigator.share({files:[listo]});$('d-comp').close();}catch(e){if(e.name!=='AbortError')fallo(e);}
+  }else{bajar(listo);avisar('Este equipo no permite compartir directo. Quedó en Descargas.');}
+};
+$('guardar').onclick=async()=>{
+  const fs=elegidas(),t=actual;$('guardar').disabled=true;
+  try{for(const f of fs){const c=unir((await cargar(f.original,2560)).c,f);
+      bajar(new File([await aBlob(c,.92)],`${nombre(t)}_foto${fotosT.indexOf(f)+1}.jpg`,{type:'image/jpeg'}));await new Promise(r=>setTimeout(r,400));}
+    avisar(fs.length===1?'Foto guardada en Descargas.':`${fs.length} fotos guardadas en Descargas.`);
+  }catch(e){fallo(e);}finally{$('guardar').disabled=false;}
+};
+
+if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').catch(console.error);
+ruta();
+</script>
+</body>
+</html>
