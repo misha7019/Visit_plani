@@ -22,12 +22,15 @@ svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-l
 .vista{min-height:100dvh;display:flex;flex-direction:column}
 .barra{background:var(--tinta);color:#fff;display:flex;align-items:center;gap:4px;padding:calc(6px + env(safe-area-inset-top)) 8px 6px;min-height:60px}
 .barra h1{font-size:20px;font-weight:700;padding:0 8px}
+.der{margin-left:auto;min-height:48px;padding:0 12px;display:flex;align-items:center;gap:8px;font-weight:600}
+.ver{margin-left:auto;padding-right:10px;font-size:14px;color:#b6c1bb}
 .ico{width:48px;height:48px;display:grid;place-items:center;border-radius:12px;flex:none}
 .grande{min-height:60px;padding:0 20px;border-radius:14px;font-weight:700;font-size:18px;display:flex;align-items:center;justify-content:center;gap:10px;background:var(--senal);color:var(--tinta);flex:1}
 .segundo{background:transparent;border:2px solid currentColor}
 .pie{position:sticky;bottom:0;display:flex;gap:10px;padding:12px 16px calc(12px + env(safe-area-inset-bottom));background:var(--papel);border-top:1px solid var(--linea)}
 .lista{flex:1;padding:8px 16px 20px;list-style:none}
-.fila{width:100%;display:flex;gap:14px;align-items:center;text-align:left;padding:12px 0;border-bottom:1px solid var(--linea)}
+.lista li{display:flex;align-items:center;gap:4px;border-bottom:1px solid var(--linea)}
+.fila{flex:1;min-width:0;display:flex;gap:14px;align-items:center;text-align:left;padding:12px 0}
 .mini{width:76px;height:76px;border-radius:10px;object-fit:cover;background:#dfe2db;flex:none}
 .fila b{display:block;font-size:18px;line-height:1.25;overflow-wrap:anywhere}
 .fila span{color:var(--gris);font-size:15px}
@@ -39,9 +42,9 @@ svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-l
 .cuerpo label{font-size:15px;color:var(--gris);display:grid;gap:6px}
 .cuerpo label input{color:var(--tinta);font-weight:600}
 .fotos{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
-.fotos button{position:relative;aspect-ratio:1;border-radius:12px;overflow:hidden;background:#dfe2db;padding:0}
-.fotos img{width:100%;height:100%;object-fit:cover;display:block}
-.fotos span{position:absolute;left:8px;bottom:8px;background:var(--tinta);color:#fff;border-radius:7px;padding:2px 8px;font-size:14px}
+.fotos button{padding:0;text-align:left}
+.fotos img{width:100%;aspect-ratio:1;object-fit:cover;display:block;border-radius:12px;background:#dfe2db}
+.fotos span{display:block;padding:4px 2px 6px;font-size:15px;color:var(--gris)}
 .texto{min-height:48px;padding:0 4px;font-weight:600;display:inline-flex;align-items:center;gap:8px}
 .peligro{color:var(--rojo)}
 #editor{height:100dvh;min-height:0;background:#0d1311;color:#fff}
@@ -63,7 +66,7 @@ svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-l
 .acc .grande{padding:0 10px}
 dialog{border:0;border-radius:18px;padding:20px;width:min(440px,calc(100vw - 24px));margin:24px auto auto;max-height:calc(100dvh - 48px);overflow:auto;color:var(--tinta);background:#fff}
 dialog::backdrop{background:#000a}
-dialog h2{font-size:21px;margin-bottom:12px;line-height:1.25}
+dialog h2{overflow-wrap:anywhere;font-size:21px;margin-bottom:12px;line-height:1.25}
 dialog .acc{margin-top:16px}
 .elegir label{display:flex;align-items:center;gap:14px;min-height:72px;border-bottom:1px solid var(--linea);font-weight:600}
 .elegir input{width:26px;height:26px;accent-color:var(--tinta)}
@@ -76,19 +79,18 @@ dialog .acc{margin-top:16px}
 </head>
 <body>
 <section id="inicio" class="vista" hidden>
-  <header class="barra"><h1>Visit Plani</h1></header>
+  <header class="barra"><h1>Visit Plani</h1><span class="ver">Versión 2</span></header>
   <div class="vacio" id="vacio"><h2>Toma la primera foto</h2><p>Después puedes marcarla, ponerle título o seguir con la siguiente. Nada es obligatorio.</p><p>Todo queda guardado solo en este celular.</p><p>Solo evidencia de terreno. No fotografíes documentos.</p></div>
   <ul class="lista" id="lista"></ul>
   <div class="pie"><button class="grande" id="nuevo"><svg><use href="#i-cam"/></svg>Tomar foto</button></div>
 </section>
 
 <section id="tarjeta" class="vista" hidden>
-  <header class="barra"><button class="ico volver" aria-label="Volver"><svg><use href="#i-atras"/></svg></button><h1>Tarjeta</h1></header>
+  <header class="barra"><button class="ico volver" aria-label="Volver"><svg><use href="#i-atras"/></svg></button><h1>Tarjeta</h1><button class="der" id="a-inicio"><svg><use href="#i-casa"/></svg>Inicio</button></header>
   <div class="cuerpo">
     <label>Título<input class="campo" id="t-titulo" maxlength="80" autocomplete="off" enterkeyhint="done"></label>
     <div class="fotos" id="fotos"></div>
-    <div><button class="texto" id="galeria"><svg><use href="#i-img"/></svg>Agregar desde la galería</button><br>
-    <button class="texto peligro" id="borrar-tarjeta"><svg><use href="#i-bas"/></svg>Borrar tarjeta</button></div>
+    <div><button class="texto" id="galeria"><svg><use href="#i-img"/></svg>Agregar desde la galería</button></div>
   </div>
   <div class="pie"><button class="grande segundo" id="otra"><svg><use href="#i-cam"/></svg>Otra foto</button><button class="grande" id="compartir"><svg><use href="#i-comp"/></svg>Compartir</button></div>
 </section>
@@ -119,6 +121,7 @@ dialog .acc{margin-top:16px}
 <svg hidden style="display:none">
 <symbol id="i-cam" viewBox="0 0 24 24"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></symbol>
 <symbol id="i-atras" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></symbol>
+<symbol id="i-casa" viewBox="0 0 24 24"><path d="M4 11l8-7 8 7M6 10v10h12V10"/></symbol>
 <symbol id="i-img" viewBox="0 0 24 24"><path d="M4 5h16v14H4zM4 16l5-5 4 4 2-2 5 5"/></symbol>
 <symbol id="i-bas" viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></symbol>
 <symbol id="i-comp" viewBox="0 0 24 24"><circle cx="18" cy="5" r="2.5"/><circle cx="6" cy="12" r="2.5"/><circle cx="18" cy="19" r="2.5"/><path d="M8.3 10.8l7.4-4.5M8.3 13.2l7.4 4.5"/></symbol>
@@ -226,9 +229,11 @@ $('f-gal').onchange=async e=>{
 };
 
 /* ---------- Navegación: respeta el botón Atrás ---------- */
-let pasos=0;
-function ir(h,r){if(r){history.replaceState(null,'',h);ruta();}else{pasos++;location.hash=h;}}
-function volver(alt){if(pasos>0){pasos--;history.back();}else{history.replaceState(null,'',alt||'#/');ruta();}}
+const hondo=()=>(history.state&&history.state.n)||0;
+function ir(h,r){if(r)history.replaceState(history.state,'',h);else history.pushState({n:hondo()+1},'',h);ruta();}
+function volver(){if(hondo())history.back();else ir('#/',true);}
+function aInicio(){if(hondo())history.go(-hondo());else ir('#/',true);}
+$('a-inicio').onclick=aInicio;
 let urls=[];
 const url=b=>{const u=URL.createObjectURL(b);urls.push(u);return u;};
 let turno=0;
@@ -240,7 +245,6 @@ async function ruta(){
     const f=v==='f'&&await leer('fotos',id),t=v==='t'?await leer('tarjetas',id):f&&await leer('tarjetas',f.tarjeta);
     if(yo!==turno)return;
     const que=f&&t?'editor':t?'tarjeta':'inicio';
-    if(que==='inicio')pasos=0;
     urls.forEach(u=>URL.revokeObjectURL(u));urls=[];
     if(que==='editor')await verEditor(f,t);else if(que==='tarjeta')await verTarjeta(t);else await verInicio();
     if(yo!==turno)return;
@@ -248,7 +252,7 @@ async function ruta(){
     if(que==='editor')pintar();else scrollTo(0,0);
   }catch(e){fallo(e);}
 }
-addEventListener('hashchange',ruta);
+addEventListener('popstate',ruta);
 document.querySelectorAll('.volver').forEach(b=>b.onclick=()=>volver());
 document.querySelectorAll('[data-cerrar]').forEach(b=>b.onclick=()=>b.closest('dialog').close(''));
 
@@ -260,7 +264,8 @@ async function verInicio(){
     const im=document.createElement('img');im.className='mini';im.alt='';if(fs[0])im.src=url(fs[0].mini);
     const d=document.createElement('div'),n=document.createElement('b'),s=document.createElement('span');
     n.textContent=titulo(t);s.textContent=`${fs.length} ${fs.length===1?'foto':'fotos'} · ${fecha(t.creada)}, ${hora(t.creada)}`;
-    d.append(n,s);b.append(im,d);b.onclick=()=>ir('#/t/'+t.id);li.append(b);filas.push(li);
+    d.append(n,s);b.append(im,d);b.onclick=()=>ir('#/t/'+t.id);const x=document.createElement('button');x.className='ico peligro';x.setAttribute('aria-label','Borrar '+titulo(t));
+    x.innerHTML='<svg><use href="#i-bas"/></svg>';x.onclick=()=>borrarTarjeta(t,fs);li.append(b,x);filas.push(li);
   }
   $('lista').replaceChildren(...filas);$('lista').hidden=!ts.length;$('vacio').hidden=!!ts.length;
 }
@@ -284,10 +289,10 @@ campoTitulo($('t-titulo'),()=>actual);
 $('otra').onclick=()=>camara(actual.id);
 $('galeria').onclick=()=>{destino=actual.id;$('f-gal').value='';$('f-gal').click();};
 function confirmar(m){$('conf-t').textContent=m;const d=$('d-conf');d.returnValue='';d.showModal();return new Promise(r=>d.addEventListener('close',()=>r(d.returnValue==='si'),{once:true}));}
-$('borrar-tarjeta').onclick=async()=>{
-  const n=fotosT.length;if(!await confirmar(`¿Borrar esta tarjeta y ${n===1?'su foto':`sus ${n} fotos`}?`))return;
-  try{await bd(['tarjetas','fotos'],'readwrite',t=>{t.objectStore('tarjetas').delete(actual.id);for(const f of fotosT)t.objectStore('fotos').delete(f.id);});volver();}catch(e){fallo(e);}
-};
+async function borrarTarjeta(t,fs){
+  if(!await confirmar(`¿Borrar "${titulo(t)}" y ${fs.length===1?'su foto':`sus ${fs.length} fotos`}?`))return;
+  try{await bd(['tarjetas','fotos'],'readwrite',x=>{x.objectStore('tarjetas').delete(t.id);for(const f of fs)x.objectStore('fotos').delete(f.id);});await ruta();}catch(e){fallo(e);}
+}
 
 /* ---------- Editor ---------- */
 let ed=null,herr=null,color=COLORES[0][0];
