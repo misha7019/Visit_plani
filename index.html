@@ -30,7 +30,7 @@ svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-l
 .grande{min-height:60px;padding:0 20px;border-radius:14px;font-weight:700;font-size:18px;display:flex;align-items:center;justify-content:center;gap:10px;background:var(--senal);color:var(--tinta);flex:1}
 .segundo{background:transparent;border:2px solid currentColor}
 .pie .grande{padding:0 8px;white-space:nowrap}
-@media(max-width:400px){#tarjeta .barra{gap:0;padding-right:4px}#tarjeta .barra h1{font-size:18px;padding:0 2px}#tarjeta .der{padding:0 10px;gap:6px}.guardar{padding:0 13px}.pie .grande{font-size:17px}}
+@media(max-width:400px){#tarjeta .barra{gap:0;padding-right:4px}#tarjeta .barra h1{font-size:18px;padding:0 2px}#tarjeta .pie{gap:7px;padding-left:10px;padding-right:10px}#tarjeta .pie .grande{gap:6px;font-size:16px}#tarjeta .der{padding:0 10px;gap:6px}.guardar{padding:0 13px}.pie .grande{font-size:17px}}
 .pie{position:sticky;bottom:0;display:flex;gap:10px;padding:12px 16px calc(12px + env(safe-area-inset-bottom));background:var(--papel);border-top:1px solid var(--linea)}
 .lista{flex:1;padding:8px 16px 20px;list-style:none}
 .lista li{display:flex;align-items:center;gap:4px;border-bottom:1px solid var(--linea)}
@@ -68,6 +68,15 @@ textarea.campo{resize:none;line-height:1.4;font-size:17px;padding:12px 14px}
 #editor .segundo{color:#fff}
 #editor .barra input{flex:1;min-width:0;height:46px;background:#26332e;border:0;border-radius:10px;padding:0 14px;color:#fff}
 #editor .barra input::placeholder{color:#b6c1bb}
+#grabador{height:100dvh;min-height:0;background:#0d1311;color:#fff}
+#v-caja{flex:1;min-height:0;position:relative}
+#v-vista{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
+#v-nota{text-align:center;font-size:15px;color:#cfd8d3;padding:4px 8px}
+#grabador .rojo{min-height:64px}
+#v-ver{display:block;width:100%;max-height:55dvh;background:#000;border-radius:12px}
+.abrir .marco{position:relative;display:block}
+.abrir .marco svg{position:absolute;left:40px;top:40px;width:44px;height:44px;padding:11px 9px 11px 13px;border-radius:50%;background:#000b;color:#fff}
+.dato{font-size:15px;color:var(--gris);display:flex;align-items:center;justify-content:space-between}
 #lienzo-caja{flex:1;min-height:0;position:relative;overflow:hidden}
 #lienzo{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
 #ayuda{position:absolute;left:50%;top:10px;transform:translateX(-50%);background:#000c;padding:6px 14px;border-radius:20px;font-size:15px;pointer-events:none;white-space:nowrap}
@@ -90,6 +99,7 @@ dialog .acc{margin-top:16px}
 .elegir label{display:flex;align-items:center;gap:14px;min-height:72px;border-bottom:1px solid var(--linea);font-weight:600}
 .elegir input{width:26px;height:26px;accent-color:var(--tinta)}
 .elegir .mini{width:56px;height:56px}
+#nota-v{font-size:15px;color:var(--gris);text-align:center}
 #nota-envio{margin-top:12px;font-size:15px;color:var(--gris)}
 .centro{justify-content:center}
 .apilado{flex-direction:column}
@@ -99,8 +109,8 @@ dialog .acc{margin-top:16px}
 </head>
 <body>
 <section id="inicio" class="vista" hidden>
-  <header class="barra"><h1>Visit Plani</h1><span class="ver">Versión 5</span></header>
-  <div class="vacio" id="vacio"><h2>Crea tu primer reporte</h2><p>Toma fotos, márcalas y graba lo que ves. El título es opcional.</p><p>Todo queda guardado solo en este celular.</p><p>Solo evidencia de terreno. No fotografíes documentos.</p></div>
+  <header class="barra"><h1>Visit Plani</h1><span class="ver">Versión 6</span></header>
+  <div class="vacio" id="vacio"><h2>Crea tu primer reporte</h2><p>Toma fotos, graba videos y explica lo que ves. El título es opcional.</p><p>Todo queda guardado solo en este celular.</p><p>Solo evidencia de terreno. No fotografíes documentos.</p></div>
   <ul class="lista" id="lista"></ul>
   <div class="pie"><button class="grande" id="nuevo"><svg><use href="#i-mas"/></svg>Crear reporte</button></div>
 </section>
@@ -110,11 +120,11 @@ dialog .acc{margin-top:16px}
   <div class="cuerpo">
     <label>Título (opcional)<input class="campo" id="t-titulo" maxlength="80" autocomplete="off" enterkeyhint="done"></label>
     <p class="auto">✓ Todo se guarda automáticamente</p>
-    <p id="sin-fotos">Todavía no hay fotos. Toma la primera y después puedes marcarla y grabar audios.</p>
+    <p id="sin-fotos">Toma una foto o graba un video para empezar.</p>
     <div class="fotos" id="fotos"></div>
     <div><button class="texto" id="galeria"><svg><use href="#i-img"/></svg>Agregar desde la galería</button></div>
   </div>
-  <div class="pie"><button class="grande" id="otra"><svg><use href="#i-cam"/></svg><span></span></button><button class="grande" id="compartir"><svg><use href="#i-comp"/></svg>Compartir</button></div>
+  <div class="pie"><button class="grande segundo" id="otra"><svg><use href="#i-cam"/></svg>Foto</button><button class="grande segundo" id="video"><svg><use href="#i-vid"/></svg>Video</button><button class="grande" id="compartir"><svg><use href="#i-comp"/></svg>Compartir</button></div>
 </section>
 
 <section id="editor" class="vista" hidden>
@@ -136,11 +146,18 @@ dialog .acc{margin-top:16px}
   </div>
 </section>
 
+<section id="grabador" class="vista" hidden>
+  <header class="barra"><button class="ico volver" aria-label="Volver"><svg><use href="#i-atras"/></svg></button><h1>Video</h1></header>
+  <div id="v-caja"><video id="v-vista" muted playsinline></video></div>
+  <div class="panel"><p id="v-nota">Máximo 2 minutos. Mientras grabas, explica lo que ves.</p><button class="grande rojo" id="v-boton" disabled></button></div>
+</section>
+
+<dialog id="d-ver"><video id="v-ver" controls playsinline></video><div class="acc apilado"><button class="grande" id="v-enviar">Compartir video</button><button class="grande segundo" id="v-guardar">Guardar en el celular</button><button class="texto centro" data-cerrar>Cerrar</button></div></dialog>
 <dialog id="d-texto"><form method="dialog"><h2>Etiqueta sobre la foto</h2><input class="campo" id="texto" maxlength="40" autocomplete="off" aria-label="Etiqueta" placeholder="Ej: Revisar"><div class="acc"><button type="button" class="grande segundo" data-cerrar>Cancelar</button><button class="grande" value="si">Poner</button></div></form></dialog>
 <dialog id="d-desc"><h2>Descripción</h2><textarea class="campo" id="desc" maxlength="4000" rows="6" aria-label="Descripción" placeholder="Qué viste, materiales, mano de obra…"></textarea><div class="acc"><button class="grande" data-cerrar>Guardar</button></div></dialog>
 <dialog id="d-conf"><form method="dialog"><h2 id="conf-t"></h2><p>No se puede recuperar.</p><div class="acc"><button type="button" class="grande segundo" data-cerrar>Cancelar</button><button class="grande" style="background:var(--rojo);color:#fff" value="si">Borrar</button></div></form></dialog>
 <dialog id="d-comp">
-  <div id="c-todo"><h2>¿Qué quieres compartir?</h2><div class="acc apilado"><button class="grande" id="todo"></button><button class="grande segundo" id="ver-elegir">Elegir fotos</button><button class="texto centro" id="guardar-todo">Guardar las fotos en el celular</button><button class="texto centro" data-cerrar>Cerrar</button></div></div>
+  <div id="c-todo"><h2>¿Qué quieres compartir?</h2><div class="acc apilado"><button class="grande" id="todo"></button><button class="grande segundo" id="ver-elegir">Elegir fotos</button><p id="nota-v">Los videos se envían aparte, desde "Ver o enviar".</p><button class="texto centro" id="guardar-todo">Guardar las fotos en el celular</button><button class="texto centro" data-cerrar>Cerrar</button></div></div>
   <div id="c-elegir" hidden><h2>Toca las fotos que quieras</h2><div class="elegir" id="elegir"></div><p id="nota-envio"></p><div class="acc apilado"><button class="grande" id="enviar">Compartir</button><button class="grande segundo" id="guardar">Guardar en el celular</button><button class="texto centro" id="ver-todo">Volver</button></div></div>
 </dialog>
 <div id="aviso" role="status" hidden></div>
@@ -156,6 +173,7 @@ dialog .acc{margin-top:16px}
 <symbol id="i-pausa" viewBox="0 0 24 24"><path d="M8 5v14M16 5v14" stroke-width="4"/></symbol>
 <symbol id="i-alto" viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="2" fill="currentColor"/></symbol>
 <symbol id="i-copiar" viewBox="0 0 24 24"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4V4h11v1"/></symbol>
+<symbol id="i-vid" viewBox="0 0 24 24"><rect x="3" y="6" width="12" height="12" rx="2"/><path d="M15 11l6-4v10l-6-4z"/></symbol>
 <symbol id="i-casa" viewBox="0 0 24 24"><path d="M4 11l8-7 8 7M6 10v10h12V10"/></symbol>
 <symbol id="i-img" viewBox="0 0 24 24"><path d="M4 5h16v14H4zM4 16l5-5 4 4 2-2 5 5"/></symbol>
 <symbol id="i-bas" viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></symbol>
@@ -192,8 +210,21 @@ const poner=(s,v)=>bd([s],'readwrite',t=>{t.objectStore(s).put(v)});
 const cambiar=(s,id,c)=>bd([s],'readwrite',t=>{const o=t.objectStore(s),r=o.get(id);r.onsuccess=()=>{if(r.result)o.put(Object.assign(r.result,c))}});
 const original=async f=>f.original||(await leer('fotos','o'+f.id)).original;
 const separar=(o,f)=>{o.put({id:'o'+f.id,original:f.original});const c={...f};delete c.original;o.put(c);};
-const borrarFoto=(t,id)=>{t.objectStore('fotos').delete(id);t.objectStore('fotos').delete('o'+id);};
-const migrar=bd(['fotos'],'readwrite',t=>{const o=t.objectStore('fotos'),q=o.getAll();q.onsuccess=()=>{for(const f of q.result)if(f.tarjeta&&f.original)separar(o,f);};});
+const partes=id=>IDBKeyRange.bound('p'+id+':','p'+id+':\uffff');
+const esVideo=f=>f.tipo==='video';
+const borrarFoto=(t,id)=>{t.objectStore('fotos').delete(partes(id));t.objectStore('fotos').delete(id);t.objectStore('fotos').delete('o'+id);};
+const migrar=bd(['fotos'],'readwrite',t=>{const o=t.objectStore('fotos'),q=o.getAll();q.onsuccess=()=>{for(const f of q.result)if(f.tarjeta&&f.original)separar(o,f);};}).then(async()=>{
+  /* Si el celular se apagó grabando un video, rescata lo que alcanzó a guardarse */
+  for(const f of await todas('fotos'))if(f.pend){
+    const ps=await bd(['fotos'],'readonly',t=>t.objectStore('fotos').getAll(partes(f.id)));
+    if(ps.length)await cerrarArchivo(f,ps.map(p=>p.original));else await bd(['fotos'],'readwrite',t=>{borrarFoto(t,f.id)});
+  }
+});
+async function cerrarArchivo(f,trozos){
+  const b=new Blob(trozos,{type:f.mime});
+  await bd(['fotos'],'readwrite',t=>{const o=t.objectStore('fotos'),q=o.get(f.id);q.onsuccess=()=>{if(!q.result)return;
+    o.put({id:'o'+f.id,original:b});o.put(Object.assign(q.result,{pend:false,dur:f.dur,peso:b.size}));o.delete(partes(f.id));};});
+}
 const fotosDe=async id=>(await bd(['fotos'],'readonly',t=>t.objectStore('fotos').index('tarjeta').getAll(id))).sort((a,b)=>a.creada-b.creada);
 
 const hora=d=>new Date(d).toLocaleTimeString('es-CL',{hour:'2-digit',minute:'2-digit',hour12:false});
@@ -202,7 +233,7 @@ const porDefecto=t=>`Reporte ${t.n}, ${hora(t.creada)}`;
 const titulo=t=>(t.titulo||'').trim()||porDefecto(t);
 
 let tAviso;
-function avisar(m){$('aviso').textContent=m;$('aviso').hidden=false;clearTimeout(tAviso);tAviso=setTimeout(()=>$("aviso").hidden=true,2600);}
+function avisar(m){(document.querySelector('dialog[open]')||document.body).append($('aviso'));$('aviso').textContent=m;$('aviso').hidden=false;clearTimeout(tAviso);tAviso=setTimeout(()=>$("aviso").hidden=true,2600);}
 function fallo(e){console.error(e);avisar(e&&e.name==='QuotaExceededError'?'No queda espacio en el celular. Libera espacio y vuelve a intentar.':'No se pudo completar. Vuelve a intentar.');}
 
 /* ---------- Dibujo de marcas (coordenadas en píxeles de la foto) ---------- */
@@ -316,25 +347,26 @@ function volver(){if(hondo())history.back();else ir('#/',true);}
 function aInicio(){if(hondo())history.go(-hondo());else ir('#/',true);}
 $('a-inicio').onclick=aInicio;
 $('g-reporte').onclick=()=>{
-  if(!fotosT.length&&!$('t-titulo').value.trim()){avisar('Agrega una foto o un título para guardar el reporte.');return;}
+  if(!cosasT.length&&!$('t-titulo').value.trim()){avisar('Agrega una foto, un video o un título para guardar el reporte.');return;}
   decir='✓ Reporte guardado';aInicio();
 };
+const listoBD=migrar.catch(fallo);
 let urls=[];
 const url=b=>{const u=URL.createObjectURL(b);urls.push(u);return u;};
 let turno=0,decir='';
 async function ruta(){
   const yo=++turno;
   try{
-    await migrar;callar();await parar();await cerrarEditor();
+    await listoBD;callar();await parar();await cerrarCamara();await cerrarEditor();
     const[,v,id]=location.hash.split('/');
-    const f=v==='f'&&await leer('fotos',id),t=v==='t'?await leer('tarjetas',id):f&&await leer('tarjetas',f.tarjeta);
+    const f=v==='f'&&await leer('fotos',id),t=v==='t'||v==='v'?await leer('tarjetas',id):f&&await leer('tarjetas',f.tarjeta);
     if(yo!==turno)return;
-    const que=f&&t?'editor':t?'tarjeta':'inicio';
-    const antes=['inicio','tarjeta','editor'].find(x=>!$(x).hidden);
+    const que=f&&t?'editor':t?(v==='v'?'grabador':'tarjeta'):'inicio';
+    const antes=['inicio','tarjeta','editor','grabador'].find(x=>!$(x).hidden);
     urls.forEach(u=>URL.revokeObjectURL(u));urls=[];
-    if(que==='editor')await verEditor(f,t);else if(que==='tarjeta')await verTarjeta(t);else await verInicio();
+    if(que==='editor')await verEditor(f,t);else if(que==='grabador')abrirCamara(t);else if(que==='tarjeta')await verTarjeta(t);else await verInicio();
     if(yo!==turno)return;
-    for(const s of['inicio','tarjeta','editor'])$(s).hidden=s!==que;
+    for(const s of['inicio','tarjeta','editor','grabador'])$(s).hidden=s!==que;
     if(que==='editor')pintar();else{if(yo===turno&&que!==antes)scrollTo(0,0);document.querySelectorAll('.desc textarea').forEach(t=>t.ajustar());}
     if(decir){avisar(decir);decir='';}
   }catch(e){decir='';fallo(e);}
@@ -352,7 +384,7 @@ async function verInicio(){
     const na=fs.reduce((a,f)=>a+audiosDe(f).length,0),li=document.createElement('li'),b=document.createElement('button');b.className='fila';
     const im=document.createElement('img');im.className='mini';im.alt='';if(fs[0])im.src=url(fs[0].mini);
     const d=document.createElement('div'),n=document.createElement('b'),s=document.createElement('span');
-    n.textContent=titulo(t);s.textContent=`${fs.length} ${fs.length===1?'foto':'fotos'}${na?` · ${na} ${na===1?'audio':'audios'}`:''} · ${fecha(t.creada)}, ${hora(t.creada)}`;
+    n.textContent=titulo(t);s.textContent=`${contar(fs)}${na?` · ${na} ${na===1?'audio':'audios'}`:''} · ${fecha(t.creada)}, ${hora(t.creada)}`;
     d.append(n,s);b.append(im,d);b.onclick=()=>ir('#/t/'+t.id);const x=document.createElement('button');x.className='ico peligro';x.setAttribute('aria-label','Borrar '+titulo(t));
     x.innerHTML='<svg><use href="#i-bas"/></svg>';x.onclick=()=>borrarTarjeta(t,fs);li.append(b,x);filas.push(li);
   }
@@ -364,13 +396,12 @@ $('nuevo').onclick=async()=>{
 };
 
 /* ---------- Reporte ---------- */
-let actual=null,fotosT=[];
+let actual=null,fotosT=[],cosasT=[];
 async function verTarjeta(t){
-  actual=t;fotosT=await fotosDe(t.id);
+  const todo=await fotosDe(t.id);actual=t;fotosT=todo.filter(f=>!esVideo(f));cosasT=todo;
   $('t-titulo').value=t.titulo;$('t-titulo').placeholder=porDefecto(t);
-  $('fotos').replaceChildren(...fotosT.map(filaFoto));
-  const hay=!!fotosT.length;$('sin-fotos').hidden=hay;$('compartir').hidden=!hay;
-  $('otra').classList.toggle('segundo',hay);$('otra').lastElementChild.textContent=hay?'Otra foto':'Tomar foto';
+  let nf=0,nv=0;$('fotos').replaceChildren(...todo.map(f=>esVideo(f)?filaVideo(f,nv++):filaFoto(f,nf++)));
+  $('sin-fotos').hidden=!!todo.length;$('compartir').hidden=!fotosT.length;$('otra').classList.toggle('segundo',!!todo.length);
 }
 const ico=n=>`<svg><use href="#i-${n}"/></svg>`;
 function filaFoto(f,i){
@@ -388,26 +419,107 @@ function filaFoto(f,i){
     document.querySelectorAll('.grabar').forEach(b=>{if(b!==g)b.disabled=s!==null;});
     g.classList.toggle('rojo',s!==null);g.innerHTML=s===null?ico('mic')+'Grabar':ico('alto')+'Detener '+reloj(s);});
   l.append(g);
+  d.append(b,l,cuadro(f,'de la foto '+(i+1)));return d;
+}
+function cuadro(f,de){
   const q=document.createElement('div'),t=document.createElement('textarea'),c=document.createElement('button');
-  q.className='desc';t.className='campo';t.maxLength=4000;t.placeholder='Descripción de la foto '+(i+1);t.setAttribute('aria-label',t.placeholder);t.value=f.desc||'';
+  q.className='desc';t.className='campo';t.maxLength=4000;t.placeholder='Descripción '+de;t.setAttribute('aria-label',t.placeholder);t.value=f.desc||'';
   const alto=()=>{t.style.height='auto';t.style.height=t.scrollHeight+4+'px';c.hidden=!t.value.trim();};
   t.oninput=()=>{f.desc=t.value;guardarDesc(f.id,t.value);alto();};t.ajustar=alto;
   c.className='texto';c.innerHTML=ico('copiar')+'Copiar texto';
   c.onclick=async()=>{try{await navigator.clipboard.writeText(t.value.trim());avisar('Texto copiado.');}catch(e){t.select();avisar('No se pudo copiar. Mantén presionado el texto y elige Copiar.');}};
-  q.append(t,c);d.append(b,l,q);return d;
+  q.append(t,c);return q;
 }
+const peso=b=>(b/1048576).toFixed(1).replace('.',',')+' MB';
+function filaVideo(f,i){
+  const d=document.createElement('div'),b=document.createElement('button'),m=document.createElement('span'),im=document.createElement('img'),l=document.createElement('div'),n=document.createElement('div'),x=document.createElement('button'),v=document.createElement('button');
+  b.className='abrir';m.className='marco';im.src=url(f.mini);im.alt='';m.append(im);m.insertAdjacentHTML('beforeend',ico('play'));b.append(m,'Video '+(i+1));
+  l.className='audios';n.className='dato';n.append(`${reloj(f.dur)} · ${peso(f.peso||0)}`,x);
+  x.className='ico peligro';x.innerHTML=ico('bas');x.setAttribute('aria-label','Borrar video '+(i+1));
+  x.onclick=async()=>{if(!await confirmar(`¿Borrar el video ${i+1}?`))return;try{await bd(['fotos'],'readwrite',t=>{borrarFoto(t,f.id)});await ruta();}catch(e){fallo(e);}};
+  v.className='grabar';v.innerHTML=ico('comp')+'Ver o enviar';b.onclick=v.onclick=()=>verVideo(f,i);
+  l.append(n,v);d.append(b,l,cuadro(f,'del video '+(i+1)));return d;
+}
+function contar(fs){const v=fs.filter(esVideo).length,n=fs.length-v,p=[];
+  if(n||!v)p.push(`${n} ${n===1?'foto':'fotos'}`);if(v)p.push(`${v} ${v===1?'video':'videos'}`);return p.join(' y ');}
 function campoTitulo(el,cual){
   el.oninput=()=>{const t=cual();t.titulo=el.value;cambiar('tarjetas',t.id,{titulo:el.value}).catch(fallo);};
   el.onkeydown=e=>{if(e.key==='Enter')el.blur();};
 }
 campoTitulo($('t-titulo'),()=>actual);
 $('otra').onclick=()=>camara(actual.id);
+$('video').onclick=()=>ir('#/v/'+actual.id);
 $('galeria').onclick=()=>{destino=actual.id;$('f-gal').value='';$('f-gal').click();};
 function confirmar(m){$('conf-t').textContent=m;const d=$('d-conf');d.returnValue='';d.showModal();return new Promise(r=>d.addEventListener('close',()=>r(d.returnValue==='si'),{once:true}));}
 async function borrarTarjeta(t,fs){
-  if(!await confirmar(`¿Borrar "${titulo(t)}" y ${fs.length===1?'su foto':`sus ${fs.length} fotos`}?`))return;
+  if(!await confirmar(`¿Borrar "${titulo(t)}" con ${contar(fs)}?`))return;
   try{await bd(['tarjetas','fotos'],'readwrite',x=>{x.objectStore('tarjetas').delete(t.id);for(const f of fs)borrarFoto(x,f.id);});await ruta();}catch(e){fallo(e);}
 }
+
+/* ---------- Video ---------- */
+const MAXV=120;let camv=null;
+const textoV=(i,t)=>{$('v-boton').innerHTML=(i?ico(i):'')+t;};
+async function abrirCamara(t){
+  const c=camv={t};$('v-boton').disabled=true;textoV('','Abriendo cámara…');
+  try{
+    const m=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'},width:{ideal:1280},height:{ideal:720},frameRate:{ideal:30,max:30}},audio:{noiseSuppression:true,autoGainControl:true}});
+    if(camv!==c){m.getTracks().forEach(x=>x.stop());return;}
+    c.m=m;const v=$('v-vista');v.srcObject=m;await v.play();if(camv!==c)return;
+    $('v-boton').disabled=false;textoV('vid','Grabar');
+  }catch(e){
+    if(camv!==c)return;
+    decir=e.name==='NotAllowedError'?'Falta permiso de cámara o micrófono. Actívalo en los ajustes del sitio en Chrome.':e.name==='NotFoundError'?'No se encontró una cámara.':e.name==='NotReadableError'?'Otra aplicación está usando la cámara.':'No se pudo abrir la cámara.';
+    console.warn(e);volver();
+  }
+}
+async function empezarVideo(c){
+  $('v-boton').disabled=true;
+  try{
+    const v=$('v-vista'),f=c.f={id:uid(),tarjeta:c.t.id,creada:Date.now(),tipo:'video',w:v.videoWidth,h:v.videoHeight,marcas:[],dur:0,pend:true};
+    const tipo=['video/mp4;codecs=avc1.42E01F,mp4a.40.2','video/mp4;codecs=avc1,mp4a.40.2','video/webm;codecs=vp8,opus','video/webm','video/mp4'].find(x=>MediaRecorder.isTypeSupported(x));
+    const r=new MediaRecorder(c.m,{mimeType:tipo,videoBitsPerSecond:2500000,audioBitsPerSecond:64000});
+    f.mime=(r.mimeType||tipo).split(';')[0];f.mini=await miniatura(v,f);if(camv!==c)return;
+    await poner('fotos',f);if(camv!==c){await bd(['fotos'],'readwrite',t=>{borrarFoto(t,f.id)});return;}
+    c.trozos=[];c.cola=Promise.resolve();c.rec=r;
+    const seg=c.seg=()=>(performance.now()-c.ini)/1000;
+    /* Cada 5 segundos guarda un pedazo en el celular */
+    r.ondataavailable=e=>{if(!e.data.size)return;const k=c.trozos.push(e.data),d=c.dur||seg();
+      c.cola=c.cola.then(()=>bd(['fotos'],'readwrite',t=>{const o=t.objectStore('fotos'),q=o.get(f.id);o.put({id:`p${f.id}:${String(k).padStart(4,'0')}`,original:e.data});q.onsuccess=()=>{if(q.result){q.result.dur=d;o.put(q.result);}};})).catch(x=>{c.mal=x;});};
+    c.fin=new Promise(ok=>r.onstop=ok);
+    c.ini=performance.now();r.start(5000);$('v-boton').disabled=false;
+    const tic=()=>{textoV('alto',`Detener ${reloj(seg())} / ${reloj(MAXV)}`);if(seg()>=MAXV)detenerVideo();};tic();c.tic=setInterval(tic,250);
+    c.m.getTracks().forEach(x=>x.onended=detenerVideo);
+    if(navigator.wakeLock)navigator.wakeLock.request('screen').then(w=>{if(camv===c)c.luz=w;else w.release();}).catch(()=>{});
+  }catch(e){fallo(e);volver();}
+}
+function detenerVideo(){const c=camv;if(!c||c.listo)return;c.listo=true;if(c.seg)c.dur=c.seg();clearInterval(c.tic);$('v-boton').disabled=true;textoV('','Guardando…');volver();}
+$('v-boton').onclick=()=>{if(!camv)return;if(camv.rec)detenerVideo();else empezarVideo(camv);};
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&camv&&camv.rec)detenerVideo();});
+async function cerrarCamara(){
+  const c=camv;if(!c)return;camv=null;clearInterval(c.tic);if(c.luz)c.luz.release().catch(()=>{});
+  if(c.m)c.m.getTracks().forEach(x=>x.onended=null);
+  try{if(c.rec){
+    c.dur=c.dur||c.seg();if(c.rec.state!=='inactive')c.rec.stop();await c.fin;await c.cola;c.f.dur=c.dur;
+    if(c.trozos.length)await cerrarArchivo(c.f,c.trozos);else await bd(['fotos'],'readwrite',t=>{borrarFoto(t,c.f.id)});
+    if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{});
+    decir=!c.trozos.length?'El video quedó vacío. Graba de nuevo.':c.dur>=MAXV?'✓ Video guardado. Llegó al máximo de 2 minutos.':'✓ Video guardado';
+  }}finally{if(c.m)c.m.getTracks().forEach(x=>x.stop());$('v-vista').srcObject=null;}
+}
+let vistoV=null;
+async function verVideo(f,i){
+  callar();
+  try{const b=await original(f),u=URL.createObjectURL(b);vistoV={f,u,archivo:new File([b],`${nombre(actual)}_video${i+1}.${f.mime.includes('mp4')?'mp4':'webm'}`,{type:f.mime})};
+    $('v-ver').src=u;$('d-ver').showModal();}catch(e){fallo(e);}
+}
+$('d-ver').addEventListener('close',()=>{const v=$('v-ver');v.pause();v.removeAttribute('src');v.load();if(vistoV)URL.revokeObjectURL(vistoV.u);vistoV=null;});
+$('v-enviar').onclick=async()=>{
+  const x=vistoV;if(!x)return;$('v-ver').pause();
+  const d={files:[x.archivo],text:[titulo(actual),(x.f.desc||'').trim()].filter(Boolean).join('\n')};
+  if(navigator.canShare&&navigator.canShare(d)){
+    try{await navigator.share(d);}catch(e){if(e.name!=='AbortError'){console.error(e);avisar('No se pudo compartir. Usa "Guardar en el celular" y envíalo desde tu galería.');}}
+  }else{bajar(x.archivo);avisar('Este equipo no permite compartirlo directo. Quedó en Descargas.');}
+};
+$('v-guardar').onclick=()=>{if(vistoV){bajar(vistoV.archivo);avisar('Video guardado en Descargas.');}};
 
 /* ---------- Editor ---------- */
 let ed=null,herr=null,color=COLORES[0][0];
@@ -576,7 +688,7 @@ let modo='todo';
 const elegidas=()=>modo==='todo'?fotosT:[...document.querySelectorAll('#elegir input')].map((c,i)=>c.checked?fotosT[i]:null).filter(Boolean);
 /* El archivo se prepara antes: el celular exige compartir justo al tocar el botón */
 async function preparar(){
-  const yo=++prep,fs=elegidas(),t=actual,b=$(modo==='todo'?'todo':'enviar'),txt=modo==='todo'?(fs.length===1?'Compartir foto':`Todo el reporte (${fs.length} fotos)`):'Compartir';
+  const yo=++prep,fs=elegidas(),t=actual,b=$(modo==='todo'?'todo':'enviar'),txt=modo==='todo'?(fs.length===1?'Compartir foto':`Todas las fotos (${fs.length})`):'Compartir';
   listo=null;b.disabled=true;$('guardar').disabled=!fs.length;
   $('nota-envio').textContent=!fs.length?'':fs.length===1?'Se comparte como imagen.':`Se comparten ${fs.length} fotos en un PDF.`;
   if(!fs.length){b.textContent=txt;return;}
@@ -591,7 +703,7 @@ function verModo(m){modo=m;$('c-todo').hidden=m!=='todo';$('c-elegir').hidden=m=
 $('compartir').onclick=()=>{
   $('elegir').replaceChildren(...fotosT.map((f,i)=>{const l=document.createElement('label'),c=document.createElement('input'),im=document.createElement('img');
     c.type='checkbox';c.onchange=preparar;im.className='mini';im.alt='';im.src=url(f.mini);l.append(c,im,'Foto '+(i+1));return l;}));
-  $('ver-elegir').hidden=fotosT.length<2;$('d-comp').showModal();verModo('todo');
+  $('ver-elegir').hidden=fotosT.length<2;$('nota-v').hidden=!cosasT.some(esVideo);$('d-comp').showModal();verModo('todo');
 };
 $('ver-elegir').onclick=()=>verModo('elegir');$('ver-todo').onclick=()=>verModo('todo');
 $('d-comp').addEventListener('close',()=>{prep++;listo=null;});
