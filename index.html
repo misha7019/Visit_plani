@@ -31,7 +31,7 @@ svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-l
 #buscador{padding:14px 16px 0}#sin-res{padding:20px 2px;color:var(--gris)}
 .rot{display:grid;gap:6px;font-size:15px;color:var(--gris);margin-top:14px}.rot input{color:var(--tinta)}
 #pc-lista{max-height:38dvh;overflow:auto}#pc-lista label{min-height:54px}
-#d-general p,#d-nombre p,#d-imp p{margin-bottom:12px}
+#d-carpeta p,#d-general p,#d-nombre p,#d-imp p{margin-bottom:12px}
 .ico{width:48px;height:48px;display:grid;place-items:center;border-radius:12px;flex:none}
 .grande{min-height:60px;padding:0 20px;border-radius:14px;font-weight:700;font-size:18px;display:flex;align-items:center;justify-content:center;gap:10px;background:var(--senal);color:var(--tinta);flex:1}
 .segundo{background:transparent;border:2px solid currentColor}
@@ -138,7 +138,7 @@ body.soltar::after{content:"Suelta aquí para agregar el reporte";position:fixed
 </head>
 <body>
 <section id="inicio" class="vista" hidden>
-  <header class="barra"><h1>Visit Plani<small class="ver">Versión 8.1</small></h1><button class="guardar der2 solo-pc" id="agregar-pc">Agregar reporte</button><button class="ico der2" id="menu-g" aria-label="Más opciones"><svg><use href="#i-mas3"/></svg></button></header>
+  <header class="barra"><h1>Visit Plani<small class="ver">Versión 8.2</small></h1><button class="guardar der2 solo-pc" id="agregar-pc">Agregar reporte</button><button class="ico der2" id="menu-g" aria-label="Más opciones"><svg><use href="#i-mas3"/></svg></button></header>
   <div class="vacio" id="vacio"><h2><span class="no-pc">Crea tu primer reporte</span><span class="solo-pc">Agrega tu primer reporte</span></h2><p class="no-pc">Toma fotos, graba videos y explica lo que ves. El título es opcional.</p><p class="no-pc">Todo queda guardado solo en este celular.</p><p class="solo-pc">Para traer un reporte del celular, toca <b>⋮ › Enviar a mi PC</b>, descárgalo aquí y agrégalo. También puedes arrastrarlo a esta ventana.</p><p>Solo evidencia de terreno. No fotografíes documentos.</p></div>
   <div id="buscador" hidden><input class="campo" type="search" id="buscar" placeholder="Buscar por título, fecha, nombre o texto" aria-label="Buscar reportes"><p id="sin-res" hidden>No hay reportes con ese texto.</p></div>
   <ul class="lista" id="lista"></ul>
@@ -186,7 +186,8 @@ body.soltar::after{content:"Suelta aquí para agregar el reporte";position:fixed
 <dialog id="d-ver"><video id="v-ver" controls playsinline></video><div class="acc apilado"><button class="grande" id="v-enviar">Compartir video</button><button class="grande segundo" id="v-guardar">Guardar en el celular</button><button class="texto centro" data-cerrar>Cerrar</button></div></dialog>
 <dialog id="d-texto"><form method="dialog"><h2>Etiqueta sobre la foto</h2><input class="campo" id="texto" maxlength="40" autocomplete="off" aria-label="Etiqueta" placeholder="Ej: Revisar"><div class="acc"><button type="button" class="grande segundo" data-cerrar>Cancelar</button><button class="grande" value="si">Poner</button></div></form></dialog>
 <dialog id="d-desc"><h2>Descripción</h2><textarea class="campo" id="desc" maxlength="4000" rows="6" aria-label="Descripción" placeholder="Qué viste, materiales, mano de obra…"></textarea><div class="acc"><button class="grande" data-cerrar>Guardar</button></div></dialog>
-<dialog id="d-general"><h2>Visit Plani</h2><button class="opcion" id="g-agregar"><svg><use href="#i-traer"/></svg>Agregar reporte</button><button class="opcion" id="g-exportar"><svg><use href="#i-llevar"/></svg>Exportar reportes</button><button class="opcion solo-pc" id="g-voz"><svg><use href="#i-mic"/></svg>Prueba de voz a texto</button><button class="opcion" id="g-nombre"><svg><use href="#i-per"/></svg><span></span></button><button class="texto centro ancho" data-cerrar>Cerrar</button></dialog>
+<dialog id="d-general"><h2>Visit Plani</h2><button class="opcion" id="g-agregar"><svg><use href="#i-traer"/></svg>Agregar reporte</button><button class="opcion" id="g-exportar"><svg><use href="#i-llevar"/></svg>Exportar reportes</button><button class="opcion solo-pc" id="g-voz"><svg><use href="#i-mic"/></svg>Prueba de voz a texto</button><button class="opcion solo-pc" id="g-carpeta" hidden><svg><use href="#i-carp"/></svg><span></span></button><button class="opcion" id="g-nombre"><svg><use href="#i-per"/></svg><span></span></button><button class="texto centro ancho" data-cerrar>Cerrar</button></dialog>
+<dialog id="d-carpeta"><h2>Carpeta para guardar</h2><p id="cp-texto"></p><div class="acc apilado"><button class="grande" id="cp-elegir"></button><button class="grande segundo" id="cp-quitar">Volver a usar Descargas</button><button class="texto centro" data-cerrar>Cerrar</button></div></dialog>
 <dialog id="d-nombre"><form method="dialog"><h2>Tu nombre</h2><p>Aparece en los reportes que envías, para saber quién los hizo.</p><input class="campo" id="nombre" maxlength="40" autocomplete="name" aria-label="Tu nombre"><div class="acc"><button type="button" class="grande segundo" data-cerrar>Cancelar</button><button class="grande" value="si">Guardar</button></div></form></dialog>
 <dialog id="d-imp"><h2 id="imp-t"></h2><p id="imp-p"></p><div class="acc apilado" id="imp-b"><button class="grande" data-v="copia">Guardar como copia</button><button class="grande segundo" data-v="reemplazar">Reemplazar</button><button class="texto centro" data-v="">Cancelar</button></div></dialog>
 <dialog id="d-menu"><h2 id="m-titulo"></h2><button class="opcion" id="m-pc"><svg><use href="#i-pc"/></svg><span></span></button><button class="opcion peligro" id="m-borrar"><svg><use href="#i-bas"/></svg>Eliminar</button><button class="texto centro ancho" data-cerrar>Cerrar</button></dialog>
@@ -216,6 +217,7 @@ body.soltar::after{content:"Suelta aquí para agregar el reporte";position:fixed
 <symbol id="i-traer" viewBox="0 0 24 24"><path d="M12 4v11M7 11l5 5 5-5M4 20h16"/></symbol>
 <symbol id="i-llevar" viewBox="0 0 24 24"><path d="M12 16V5M7 9l5-5 5 5M4 20h16"/></symbol>
 <symbol id="i-per" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-5 4-7 8-7s7 2 8 7"/></symbol>
+<symbol id="i-carp" viewBox="0 0 24 24"><path d="M3 6h7l2 2h9v11H3z"/></symbol>
 <symbol id="i-casa" viewBox="0 0 24 24"><path d="M4 11l8-7 8 7M6 10v10h12V10"/></symbol>
 <symbol id="i-img" viewBox="0 0 24 24"><path d="M4 5h16v14H4zM4 16l5-5 4 4 2-2 5 5"/></symbol>
 <symbol id="i-bas" viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></symbol>
@@ -468,7 +470,7 @@ function filaFoto(f,i){
     g.classList.toggle('rojo',s!==null);g.innerHTML=s===null?ico('mic')+'Grabar':ico('alto')+'Detener '+reloj(s);});
   l.append(g);
   const c=cuadro(f,'de la foto '+(i+1)),z=document.createElement('div');z.className='botones solo-pc';
-  for(const[x,h]of[['Copiar foto',()=>copiarFoto(f)],['Descargar foto',async()=>{try{bajar(new File([await aBlob(await marcada(f,2560),.92)],`${nombre(actual)}_foto${i+1}.jpg`,{type:'image/jpeg'}));avisar('Foto en Descargas.');}catch(e){fallo(e);}}]]){const k=document.createElement('button');k.textContent=x;k.onclick=h;z.append(k);}
+  for(const[x,h]of[['Copiar foto',()=>copiarFoto(f)],['Descargar foto',async()=>{try{const d=await bajar(new File([await aBlob(await marcada(f,2560),.92)],`${nombre(actual)}_foto${i+1}.jpg`,{type:'image/jpeg'}));avisar(`Foto guardada en ${d}.`);}catch(e){fallo(e);}}]]){const k=document.createElement('button');k.textContent=x;k.onclick=h;z.append(k);}
   c.append(z);d.append(b,l,c);return d;
 }
 const marcada=async(f,max)=>unir((await cargar(await original(f),max)).c,f);
@@ -544,7 +546,7 @@ function casillaVideos(inicio){
   c.lastElementChild.textContent=`Incluir ${vs.length===1?'el video':`los ${vs.length} videos`} (${peso(vs.reduce((a,v)=>a+(v.peso||0),0))})`;
 }
 $('pc-nombre').onchange=()=>{yo.n=$('pc-nombre').value;prepararPC();};
-$('menu-g').onclick=()=>{$('g-nombre').lastElementChild.textContent=yo.n?'Mi nombre: '+yo.n:'Poner mi nombre';$('g-exportar').hidden=!$('lista').children.length;$('d-general').showModal();};
+$('menu-g').onclick=()=>{verCarpeta();$('g-nombre').lastElementChild.textContent=yo.n?'Mi nombre: '+yo.n:'Poner mi nombre';$('g-exportar').hidden=!$('lista').children.length;$('d-general').showModal();};
 $('g-voz').onclick=()=>{location.href='voz.html';};
 $('g-nombre').onclick=()=>{$('d-general').close();const d=$('d-nombre');$('nombre').value=yo.n;d.returnValue='';d.showModal();
   d.addEventListener('close',()=>{if(d.returnValue==='si'){yo.n=$('nombre').value;avisar(yo.n?'Nombre guardado.':'Nombre borrado.');ruta();}},{once:true});};
@@ -643,9 +645,9 @@ $('pc-enviar').onclick=async()=>{
   if(!pcListo)return;
   if(navigator.canShare&&navigator.canShare({files:[pcListo]})){
     try{await navigator.share({files:[pcListo]});$('d-pc').close();}catch(e){if(e.name!=='AbortError'){console.error(e);avisar('No se pudo enviar. Usa "Guardar en el celular" y adjúntalo como documento.');}}
-  }else{bajar(pcListo);avisar('Quedó en Descargas. Adjúntalo en WhatsApp como documento.');}
+  }else{const d=await bajar(pcListo);avisar(`Quedó en ${d}. Adjúntalo en WhatsApp como documento.`);}
 };
-$('pc-guardar').onclick=()=>{if(pcListo){bajar(pcListo);avisar('Guardado en Descargas.');}};
+$('pc-guardar').onclick=async()=>{if(pcListo){const d=await bajar(pcListo);avisar(`Guardado en ${d}.`);}};
 
 /* ---------- Agregar reportes desde un archivo ---------- */
 const idOk=x=>typeof x==='string'&&/^[a-z0-9]{6,40}$/.test(x)?x:uid();
@@ -794,9 +796,9 @@ $('v-enviar').onclick=async()=>{
   const d={files:[x.archivo],text:[titulo(actual),(x.f.desc||'').trim()].filter(Boolean).join('\n')};
   if(navigator.canShare&&navigator.canShare(d)){
     try{await navigator.share(d);}catch(e){if(e.name!=='AbortError'){console.error(e);avisar('No se pudo compartir. Usa "Guardar en el celular" y envíalo desde tu galería.');}}
-  }else{bajar(x.archivo);avisar('Este equipo no permite compartirlo directo. Quedó en Descargas.');}
+  }else{const d=await bajar(x.archivo);avisar(`Este equipo no permite compartirlo directo. Quedó en ${d}.`);}
 };
-$('v-guardar').onclick=()=>{if(vistoV){bajar(vistoV.archivo);avisar('Video guardado en Descargas.');}};
+$('v-guardar').onclick=async()=>{if(vistoV){const d=await bajar(vistoV.archivo);avisar(`Video guardado en ${d}.`);}};
 
 /* ---------- Editor ---------- */
 let ed=null,herr=null,color=COLORES[0][0];
@@ -984,18 +986,56 @@ $('compartir').onclick=()=>{
 };
 $('ver-elegir').onclick=()=>verModo('elegir');$('ver-todo').onclick=()=>verModo('todo');
 $('d-comp').addEventListener('close',()=>{prep++;listo=null;});
-function bajar(a){const l=document.createElement('a'),u=URL.createObjectURL(a);l.href=u;l.download=a.name;document.body.append(l);l.click();l.remove();setTimeout(()=>URL.revokeObjectURL(u),60000);}
+function aDescargas(a){const l=document.createElement('a'),u=URL.createObjectURL(a);l.href=u;l.download=a.name;document.body.append(l);l.click();l.remove();setTimeout(()=>URL.revokeObjectURL(u),60000);}
+/* Carpeta elegida por el usuario (solo Edge y Chrome de computador). Se recuerda en una base aparte. */
+const hayCarpeta='showDirectoryPicker'in window;
+const cfg=new Promise(ok=>{const q=indexedDB.open('visit_plani_cfg',1);q.onupgradeneeded=()=>q.result.createObjectStore('cfg');q.onsuccess=()=>ok(q.result);q.onerror=()=>ok(null);});
+async function cfgDe(k,v){const d=await cfg;if(!d)return null;return new Promise(ok=>{const t=d.transaction('cfg',v===undefined?'readonly':'readwrite'),o=t.objectStore('cfg');
+  const q=v===undefined?o.get(k):v===null?o.delete(k):o.put(v,k);t.oncomplete=()=>ok(v===undefined?q.result:null);t.onerror=t.onabort=()=>ok(null);});}
+let carpeta=null;if(hayCarpeta)cfgDe('carpeta').then(h=>{carpeta=h||null;});
+async function permiso(pedir){
+  if(!carpeta)return false;const o={mode:'readwrite'};
+  try{if(await carpeta.queryPermission(o)==='granted')return true;return pedir?await carpeta.requestPermission(o)==='granted':false;}catch(e){return false;}
+}
+async function libre(nom){
+  const p=nom.lastIndexOf('.'),b=p>0?nom.slice(0,p):nom,x=p>0?nom.slice(p):'';
+  for(let i=1;i<1000;i++){const n=i===1?nom:`${b} (${i})${x}`;try{await carpeta.getFileHandle(n);}catch(e){if(e.name==='NotFoundError')return n;throw e;}}
+  return `${b} ${Date.now()}${x}`;
+}
+/* Guarda en la carpeta elegida; si no hay o no da permiso, en Descargas. Devuelve dónde quedó. */
+async function bajar(a){
+  if(carpeta&&await permiso(true)){
+    try{const f=await carpeta.getFileHandle(await libre(a.name),{create:true}),w=await f.createWritable();await w.write(a);await w.close();return carpeta.name;}
+    catch(e){console.error(e);}
+  }
+  aDescargas(a);return'Descargas';
+}
+function verCarpeta(){
+  $('g-carpeta').hidden=!hayCarpeta;$('g-carpeta').lastElementChild.textContent='Guardar en: '+(carpeta?carpeta.name:'Descargas');
+}
+$('g-carpeta').onclick=()=>{
+  $('d-general').close();
+  $('cp-texto').textContent=carpeta?`Las fotos y respaldos que guardes desde Visit Plani van a la carpeta "${carpeta.name}". El navegador puede pedirte permiso de nuevo después de reiniciar el computador.`:'Ahora se guardan en Descargas. Elige una carpeta y las fotos y respaldos que guardes desde Visit Plani irán ahí directo.';
+  $('cp-elegir').textContent=carpeta?'Elegir otra carpeta':'Elegir carpeta';$('cp-quitar').hidden=!carpeta;$('d-carpeta').showModal();
+};
+$('cp-elegir').onclick=async()=>{
+  try{const h=await showDirectoryPicker({id:'visitplani',mode:'readwrite',startIn:'documents'});carpeta=h;$('d-carpeta').close();
+    let ok=true;try{await cfgDe('carpeta',h);}catch(x){ok=false;console.warn(x);}
+    avisar(ok?`Desde ahora se guarda en "${h.name}".`:`Se guardará en "${h.name}" hasta que cierres la app.`);}
+  catch(e){if(e.name!=='AbortError'){console.error(e);avisar('No se pudo usar esa carpeta. Prueba con otra, por ejemplo una dentro de Documentos.');}}
+};
+$('cp-quitar').onclick=async()=>{carpeta=null;await cfgDe('carpeta',null);$('d-carpeta').close();avisar('Se volverá a guardar en Descargas.');};
 $('enviar').onclick=$('todo').onclick=async()=>{
   if(!listo)return;
   if(navigator.canShare&&navigator.canShare({files:[listo]})){
     try{await navigator.share({files:[listo]});$('d-comp').close();}catch(e){if(e.name!=='AbortError')fallo(e);}
-  }else{bajar(listo);avisar('Este equipo no permite compartir directo. Quedó en Descargas.');}
+  }else{const d=await bajar(listo);avisar(`Este equipo no permite compartir directo. Quedó en ${d}.`);}
 };
 $('guardar').onclick=$('guardar-todo').onclick=async e=>{
-  const fs=elegidas(),t=actual,b=e.currentTarget;b.disabled=true;
+  const fs=elegidas(),t=actual,b=e.currentTarget;let dd="Descargas";b.disabled=true;
   try{for(const f of fs){const c=unir((await cargar(await original(f),2560)).c,f);
-      bajar(new File([await aBlob(c,.92)],`${nombre(t)}_foto${fotosT.indexOf(f)+1}.jpg`,{type:'image/jpeg'}));await new Promise(r=>setTimeout(r,400));}
-    avisar(fs.length===1?'Foto guardada en Descargas.':`${fs.length} fotos guardadas en Descargas.`);
+      dd=await bajar(new File([await aBlob(c,.92)],`${nombre(t)}_foto${fotosT.indexOf(f)+1}.jpg`,{type:'image/jpeg'}));if(dd==='Descargas')await new Promise(r=>setTimeout(r,400));}
+    avisar(fs.length===1?`Foto guardada en ${dd}.`:`${fs.length} fotos guardadas en ${dd}.`);
   }catch(e){fallo(e);}finally{b.disabled=false;}
 };
 
