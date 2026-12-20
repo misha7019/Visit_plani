@@ -103,6 +103,7 @@ dialog{border:0;border-radius:18px;padding:20px;width:min(440px,calc(100vw - 24p
 dialog::backdrop{background:#000a}
 dialog h2{overflow-wrap:anywhere;font-size:21px;margin-bottom:12px;line-height:1.25}
 dialog .acc{margin-top:16px}
+.opcion.solo-pc{display:none!important}@media(min-width:900px){.opcion.solo-pc{display:flex!important}}
 .opcion{width:100%;min-height:60px;display:flex;align-items:center;gap:14px;font-weight:600;font-size:18px;text-align:left;border-top:1px solid var(--linea);padding:0 4px}
 .ancho{width:100%;border-top:1px solid var(--linea);min-height:54px}
 .casilla{display:flex;align-items:center;gap:12px;min-height:56px;font-weight:600;margin-top:8px}
@@ -137,7 +138,7 @@ body.soltar::after{content:"Suelta aquí para agregar el reporte";position:fixed
 </head>
 <body>
 <section id="inicio" class="vista" hidden>
-  <header class="barra"><h1>Visit Plani<small class="ver">Versión 8</small></h1><button class="guardar der2 solo-pc" id="agregar-pc">Agregar reporte</button><button class="ico der2" id="menu-g" aria-label="Más opciones"><svg><use href="#i-mas3"/></svg></button></header>
+  <header class="barra"><h1>Visit Plani<small class="ver">Versión 8.1</small></h1><button class="guardar der2 solo-pc" id="agregar-pc">Agregar reporte</button><button class="ico der2" id="menu-g" aria-label="Más opciones"><svg><use href="#i-mas3"/></svg></button></header>
   <div class="vacio" id="vacio"><h2><span class="no-pc">Crea tu primer reporte</span><span class="solo-pc">Agrega tu primer reporte</span></h2><p class="no-pc">Toma fotos, graba videos y explica lo que ves. El título es opcional.</p><p class="no-pc">Todo queda guardado solo en este celular.</p><p class="solo-pc">Para traer un reporte del celular, toca <b>⋮ › Enviar a mi PC</b>, descárgalo aquí y agrégalo. También puedes arrastrarlo a esta ventana.</p><p>Solo evidencia de terreno. No fotografíes documentos.</p></div>
   <div id="buscador" hidden><input class="campo" type="search" id="buscar" placeholder="Buscar por título, fecha, nombre o texto" aria-label="Buscar reportes"><p id="sin-res" hidden>No hay reportes con ese texto.</p></div>
   <ul class="lista" id="lista"></ul>
@@ -185,7 +186,7 @@ body.soltar::after{content:"Suelta aquí para agregar el reporte";position:fixed
 <dialog id="d-ver"><video id="v-ver" controls playsinline></video><div class="acc apilado"><button class="grande" id="v-enviar">Compartir video</button><button class="grande segundo" id="v-guardar">Guardar en el celular</button><button class="texto centro" data-cerrar>Cerrar</button></div></dialog>
 <dialog id="d-texto"><form method="dialog"><h2>Etiqueta sobre la foto</h2><input class="campo" id="texto" maxlength="40" autocomplete="off" aria-label="Etiqueta" placeholder="Ej: Revisar"><div class="acc"><button type="button" class="grande segundo" data-cerrar>Cancelar</button><button class="grande" value="si">Poner</button></div></form></dialog>
 <dialog id="d-desc"><h2>Descripción</h2><textarea class="campo" id="desc" maxlength="4000" rows="6" aria-label="Descripción" placeholder="Qué viste, materiales, mano de obra…"></textarea><div class="acc"><button class="grande" data-cerrar>Guardar</button></div></dialog>
-<dialog id="d-general"><h2>Visit Plani</h2><button class="opcion" id="g-agregar"><svg><use href="#i-traer"/></svg>Agregar reporte</button><button class="opcion" id="g-exportar"><svg><use href="#i-llevar"/></svg>Exportar reportes</button><button class="opcion" id="g-nombre"><svg><use href="#i-per"/></svg><span></span></button><button class="texto centro ancho" data-cerrar>Cerrar</button></dialog>
+<dialog id="d-general"><h2>Visit Plani</h2><button class="opcion" id="g-agregar"><svg><use href="#i-traer"/></svg>Agregar reporte</button><button class="opcion" id="g-exportar"><svg><use href="#i-llevar"/></svg>Exportar reportes</button><button class="opcion solo-pc" id="g-voz"><svg><use href="#i-mic"/></svg>Prueba de voz a texto</button><button class="opcion" id="g-nombre"><svg><use href="#i-per"/></svg><span></span></button><button class="texto centro ancho" data-cerrar>Cerrar</button></dialog>
 <dialog id="d-nombre"><form method="dialog"><h2>Tu nombre</h2><p>Aparece en los reportes que envías, para saber quién los hizo.</p><input class="campo" id="nombre" maxlength="40" autocomplete="name" aria-label="Tu nombre"><div class="acc"><button type="button" class="grande segundo" data-cerrar>Cancelar</button><button class="grande" value="si">Guardar</button></div></form></dialog>
 <dialog id="d-imp"><h2 id="imp-t"></h2><p id="imp-p"></p><div class="acc apilado" id="imp-b"><button class="grande" data-v="copia">Guardar como copia</button><button class="grande segundo" data-v="reemplazar">Reemplazar</button><button class="texto centro" data-v="">Cancelar</button></div></dialog>
 <dialog id="d-menu"><h2 id="m-titulo"></h2><button class="opcion" id="m-pc"><svg><use href="#i-pc"/></svg><span></span></button><button class="opcion peligro" id="m-borrar"><svg><use href="#i-bas"/></svg>Eliminar</button><button class="texto centro ancho" data-cerrar>Cerrar</button></dialog>
@@ -544,6 +545,7 @@ function casillaVideos(inicio){
 }
 $('pc-nombre').onchange=()=>{yo.n=$('pc-nombre').value;prepararPC();};
 $('menu-g').onclick=()=>{$('g-nombre').lastElementChild.textContent=yo.n?'Mi nombre: '+yo.n:'Poner mi nombre';$('g-exportar').hidden=!$('lista').children.length;$('d-general').showModal();};
+$('g-voz').onclick=()=>{location.href='voz.html';};
 $('g-nombre').onclick=()=>{$('d-general').close();const d=$('d-nombre');$('nombre').value=yo.n;d.returnValue='';d.showModal();
   d.addEventListener('close',()=>{if(d.returnValue==='si'){yo.n=$('nombre').value;avisar(yo.n?'Nombre guardado.':'Nombre borrado.');ruta();}},{once:true});};
 $('g-exportar').onclick=async()=>{
