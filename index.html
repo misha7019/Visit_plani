@@ -96,6 +96,11 @@ dialog{border:0;border-radius:18px;padding:20px;width:min(440px,calc(100vw - 24p
 dialog::backdrop{background:#000a}
 dialog h2{overflow-wrap:anywhere;font-size:21px;margin-bottom:12px;line-height:1.25}
 dialog .acc{margin-top:16px}
+.opcion{width:100%;min-height:60px;display:flex;align-items:center;gap:14px;font-weight:600;font-size:18px;text-align:left;border-top:1px solid var(--linea);padding:0 4px}
+.ancho{width:100%;border-top:1px solid var(--linea);min-height:54px}
+.casilla{display:flex;align-items:center;gap:12px;min-height:56px;font-weight:600;margin-top:8px}
+.casilla input{width:26px;height:26px;accent-color:var(--tinta);flex:none}
+#pc-peso{font-size:15px;color:var(--gris);margin-top:8px}
 .elegir label{display:flex;align-items:center;gap:14px;min-height:72px;border-bottom:1px solid var(--linea);font-weight:600}
 .elegir input{width:26px;height:26px;accent-color:var(--tinta)}
 .elegir .mini{width:56px;height:56px}
@@ -109,7 +114,7 @@ dialog .acc{margin-top:16px}
 </head>
 <body>
 <section id="inicio" class="vista" hidden>
-  <header class="barra"><h1>Visit Plani</h1><span class="ver">Versión 6</span></header>
+  <header class="barra"><h1>Visit Plani</h1><span class="ver">Versión 7</span></header>
   <div class="vacio" id="vacio"><h2>Crea tu primer reporte</h2><p>Toma fotos, graba videos y explica lo que ves. El título es opcional.</p><p>Todo queda guardado solo en este celular.</p><p>Solo evidencia de terreno. No fotografíes documentos.</p></div>
   <ul class="lista" id="lista"></ul>
   <div class="pie"><button class="grande" id="nuevo"><svg><use href="#i-mas"/></svg>Crear reporte</button></div>
@@ -155,6 +160,8 @@ dialog .acc{margin-top:16px}
 <dialog id="d-ver"><video id="v-ver" controls playsinline></video><div class="acc apilado"><button class="grande" id="v-enviar">Compartir video</button><button class="grande segundo" id="v-guardar">Guardar en el celular</button><button class="texto centro" data-cerrar>Cerrar</button></div></dialog>
 <dialog id="d-texto"><form method="dialog"><h2>Etiqueta sobre la foto</h2><input class="campo" id="texto" maxlength="40" autocomplete="off" aria-label="Etiqueta" placeholder="Ej: Revisar"><div class="acc"><button type="button" class="grande segundo" data-cerrar>Cancelar</button><button class="grande" value="si">Poner</button></div></form></dialog>
 <dialog id="d-desc"><h2>Descripción</h2><textarea class="campo" id="desc" maxlength="4000" rows="6" aria-label="Descripción" placeholder="Qué viste, materiales, mano de obra…"></textarea><div class="acc"><button class="grande" data-cerrar>Guardar</button></div></dialog>
+<dialog id="d-menu"><h2 id="m-titulo"></h2><button class="opcion" id="m-pc"><svg><use href="#i-pc"/></svg>Enviar a mi PC</button><button class="opcion peligro" id="m-borrar"><svg><use href="#i-bas"/></svg>Eliminar</button><button class="texto centro ancho" data-cerrar>Cerrar</button></dialog>
+<dialog id="d-pc"><h2>Enviar a mi PC</h2><p>Se crea un archivo con el reporte completo: fotos, textos y audios. Mándatelo por WhatsApp y ábrelo en el computador con doble clic.</p><label class="casilla" id="pc-caja"><input type="checkbox" id="pc-videos"><span></span></label><p id="pc-peso" role="status"></p><div class="acc apilado"><button class="grande" id="pc-enviar">Enviar</button><button class="grande segundo" id="pc-guardar">Guardar en el celular</button><button class="texto centro" data-cerrar>Cerrar</button></div></dialog>
 <dialog id="d-conf"><form method="dialog"><h2 id="conf-t"></h2><p>No se puede recuperar.</p><div class="acc"><button type="button" class="grande segundo" data-cerrar>Cancelar</button><button class="grande" style="background:var(--rojo);color:#fff" value="si">Borrar</button></div></form></dialog>
 <dialog id="d-comp">
   <div id="c-todo"><h2>¿Qué quieres compartir?</h2><div class="acc apilado"><button class="grande" id="todo"></button><button class="grande segundo" id="ver-elegir">Elegir fotos</button><p id="nota-v">Los videos se envían aparte, desde "Ver o enviar".</p><button class="texto centro" id="guardar-todo">Guardar las fotos en el celular</button><button class="texto centro" data-cerrar>Cerrar</button></div></div>
@@ -174,6 +181,8 @@ dialog .acc{margin-top:16px}
 <symbol id="i-alto" viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="2" fill="currentColor"/></symbol>
 <symbol id="i-copiar" viewBox="0 0 24 24"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4V4h11v1"/></symbol>
 <symbol id="i-vid" viewBox="0 0 24 24"><rect x="3" y="6" width="12" height="12" rx="2"/><path d="M15 11l6-4v10l-6-4z"/></symbol>
+<symbol id="i-mas3" viewBox="0 0 24 24"><g fill="currentColor" stroke="none"><circle cx="12" cy="5" r="2.1"/><circle cx="12" cy="12" r="2.1"/><circle cx="12" cy="19" r="2.1"/></g></symbol>
+<symbol id="i-pc" viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="11" rx="1.5"/><path d="M2 20h20"/></symbol>
 <symbol id="i-casa" viewBox="0 0 24 24"><path d="M4 11l8-7 8 7M6 10v10h12V10"/></symbol>
 <symbol id="i-img" viewBox="0 0 24 24"><path d="M4 5h16v14H4zM4 16l5-5 4 4 2-2 5 5"/></symbol>
 <symbol id="i-bas" viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></symbol>
@@ -385,8 +394,8 @@ async function verInicio(){
     const im=document.createElement('img');im.className='mini';im.alt='';if(fs[0])im.src=url(fs[0].mini);
     const d=document.createElement('div'),n=document.createElement('b'),s=document.createElement('span');
     n.textContent=titulo(t);s.textContent=`${contar(fs)}${na?` · ${na} ${na===1?'audio':'audios'}`:''} · ${fecha(t.creada)}, ${hora(t.creada)}`;
-    d.append(n,s);b.append(im,d);b.onclick=()=>ir('#/t/'+t.id);const x=document.createElement('button');x.className='ico peligro';x.setAttribute('aria-label','Borrar '+titulo(t));
-    x.innerHTML='<svg><use href="#i-bas"/></svg>';x.onclick=()=>borrarTarjeta(t,fs);li.append(b,x);filas.push(li);
+    d.append(n,s);b.append(im,d);b.onclick=()=>ir('#/t/'+t.id);const x=document.createElement('button');x.className='ico puntos';x.setAttribute('aria-label','Opciones de '+titulo(t));
+    x.innerHTML=ico('mas3');x.onclick=()=>verMenu(t,fs);li.append(b,x);filas.push(li);
   }
   $('lista').replaceChildren(...filas);$('lista').hidden=!filas.length;$('vacio').hidden=!!filas.length;
 }
@@ -451,10 +460,95 @@ $('otra').onclick=()=>camara(actual.id);
 $('video').onclick=()=>ir('#/v/'+actual.id);
 $('galeria').onclick=()=>{destino=actual.id;$('f-gal').value='';$('f-gal').click();};
 function confirmar(m){$('conf-t').textContent=m;const d=$('d-conf');d.returnValue='';d.showModal();return new Promise(r=>d.addEventListener('close',()=>r(d.returnValue==='si'),{once:true}));}
+let menu=null;
+function verMenu(t,fs){menu={t,fs};$('m-titulo').textContent=titulo(t);$('m-pc').hidden=!fs.length;$('d-menu').showModal();}
+$('m-borrar').onclick=()=>{const{t,fs}=menu;$('d-menu').close();borrarTarjeta(t,fs);};
+$('m-pc').onclick=()=>{
+  $('d-menu').close();const vs=menu.fs.filter(esVideo),c=$('pc-caja');
+  $('pc-videos').checked=vs.length===menu.fs.length;c.hidden=!vs.length;
+  c.lastElementChild.textContent=`Incluir ${vs.length===1?'el video':`los ${vs.length} videos`} (${peso(vs.reduce((a,v)=>a+(v.peso||0),0))})`;
+  $('d-pc').showModal();prepararPC();
+};
 async function borrarTarjeta(t,fs){
   if(!await confirmar(`¿Borrar "${titulo(t)}" con ${contar(fs)}?`))return;
   try{await bd(['tarjetas','fotos'],'readwrite',x=>{x.objectStore('tarjetas').delete(t.id);for(const f of fs)borrarFoto(x,f.id);});await ruta();}catch(e){fallo(e);}
 }
+
+/* ---------- Enviar a mi PC: un solo archivo que se abre en el navegador ---------- */
+let pcListo=null,pcPrep=0;
+const aData=b=>new Promise((ok,mal)=>{const r=new FileReader();r.onload=()=>ok('data:'+(b.type||'').split(';')[0]+';base64,'+r.result.slice(r.result.indexOf(',')+1));r.onerror=()=>mal(r.error);r.readAsDataURL(b);});
+const esc=t=>String(t).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+async function archivoPC(t,fs,conVideos,sigue){
+  const p=[],nom=esc(nombre(t));let nf=0,nv=0;
+  p.push(`<!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${esc(titulo(t))}</title><style>${CSS_PC}</style></head><body data-nombre="${nom}"><header><div><h1>${esc(titulo(t))}</h1><p>${contar(fs)}, ${fecha(t.creada)}</p></div><nav><button id="todo-t">Copiar todo el texto</button>${fs.some(f=>!esVideo(f))?'<button id="todo-f">Descargar todas las fotos</button>':''}<button id="copia" hidden>Guardar mis cambios</button></nav></header><main>`);
+  for(const f of fs){
+    if(!sigue())return null;
+    const v=esVideo(f),n=v?++nv:++nf,q=(v?'Video ':'Foto ')+n;
+    p.push(`<article data-n="${q}"><figure>`);
+    if(!v)p.push('<img alt="',q,'" src="',await aData(await aBlob(unir((await cargar(await original(f),2048)).c,f),.86)),'">');
+    else if(conVideos)p.push('<video controls preload="metadata" poster="',await aData(f.mini),'" src="',await aData(await original(f)),'"></video>');
+    else p.push('<div class="falta"><img alt="" src="',await aData(f.mini),'"><p>Este video no viene en el archivo. Envíalo desde el celular con "Ver o enviar".</p></div>');
+    p.push(`</figure><section><h2>${q} <small>${hora(f.creada)}</small></h2><textarea aria-label="Descripción de ${q}" placeholder="Sin descripción">${esc(f.desc||'')}</textarea><div class="b"><button data-a="texto">Copiar texto</button>`);
+    if(!v)p.push('<button data-a="imagen">Copiar foto</button><button data-a="bajar">Descargar foto</button>');
+    else if(conVideos)p.push(`<button data-a="bajar" data-x="${f.mime.includes('mp4')?'mp4':'webm'}">Descargar video</button>`);
+    p.push('</div>');
+    for(const[j,a]of audiosDe(f).entries())p.push(`<div class="au"><span>Audio ${j+1}, ${reloj(a.dur)}</span><audio controls preload="metadata" src="`,await aData(a.blob),'"></audio></div>');
+    p.push('</section></article>');
+  }
+  p.push(`</main><footer>Lo que corrijas aquí no vuelve al celular.</footer><div id="av" role="status" hidden></div><script>(${guionPC})()</`+'script></body></html>');
+  return new File(p,nombre(t)+'.html',{type:'text/html'});
+}
+const CSS_PC=`*{box-sizing:border-box;margin:0}body{font:17px/1.5 "Segoe UI",system-ui,sans-serif;color:#16211d;background:#f3f4f0}
+header{position:sticky;top:0;z-index:2;background:#16211d;color:#fff;padding:14px 32px;display:flex;gap:16px 32px;align-items:center;flex-wrap:wrap}header div{flex:1;min-width:240px}h1{font-size:24px;line-height:1.25;overflow-wrap:anywhere}header p{color:#b6c1bb;font-size:15px}nav{display:flex;gap:10px;flex-wrap:wrap}
+button{font:600 16px "Segoe UI",system-ui,sans-serif;min-height:42px;padding:0 16px;border-radius:9px;border:2px solid #16211d;background:#fff;color:#16211d;cursor:pointer}button:hover{background:#e6e9e2}header button{background:transparent;color:#fff;border-color:#fff}header button:hover{background:#2c3d36}#todo-t,[data-a=texto]{background:#ffc800;color:#16211d;border-color:#ffc800}#todo-t:hover,[data-a=texto]:hover{background:#ffd94d}:focus-visible{outline:3px solid #1769c4;outline-offset:2px}
+main{max-width:1320px;margin:0 auto;padding:8px 32px 32px}article{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(320px,1fr);gap:32px;padding:28px 0;border-bottom:1px solid #cfd4ca}figure img,figure video{display:block;max-width:100%;max-height:78vh;margin:0 auto;border-radius:8px}figure video{width:100%;background:#000}.falta{background:#e3e6de;border-radius:8px;padding:20px;text-align:center}.falta p{margin-top:12px}
+h2{font-size:21px;margin-bottom:8px}small{font-weight:400;font-size:15px;color:#58635d}textarea{width:100%;min-height:150px;font:inherit;color:inherit;padding:12px 14px;border:2px solid #cfd4ca;border-radius:10px;background:#fff;resize:vertical;field-sizing:content}.b{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}.au{display:flex;align-items:center;gap:14px;margin-top:14px}.au span{white-space:nowrap}.au audio{flex:1;min-width:0;height:42px}
+footer{text-align:center;color:#58635d;padding:0 20px 32px;font-size:15px}#av{position:fixed;left:50%;bottom:28px;transform:translateX(-50%);background:#111;color:#fff;padding:12px 22px;border-radius:10px}[hidden]{display:none!important}
+@media(max-width:860px){article{grid-template-columns:minmax(0,1fr);gap:16px}main{padding:8px 16px 24px}header{position:static;padding:14px 16px}}`;
+/* Esta función viaja dentro del archivo y corre en el PC */
+function guionPC(){
+  const q=x=>document.querySelector(x),todos=x=>[...document.querySelectorAll(x)],av=q('#av'),nombre=document.body.dataset.nombre;let t,cambios=false;
+  const decir=m=>{av.textContent=m;av.hidden=false;clearTimeout(t);t=setTimeout(()=>av.hidden=true,2600);};
+  const copiar=async(v,ok)=>{if(!v.trim()){decir('No hay texto para copiar.');return;}
+    try{await navigator.clipboard.writeText(v);}catch(e){const a=document.createElement('textarea');a.value=v;document.body.append(a);a.select();const si=document.execCommand('copy');a.remove();if(!si){decir('No se pudo copiar. Selecciona el texto y usa Ctrl + C.');return;}}decir(ok);};
+  const bajar=(src,n)=>{const a=document.createElement('a');a.href=src;a.download=n;document.body.append(a);a.click();a.remove();};
+  const archivo=(a,x)=>nombre+'_'+a.dataset.n.replace(' ','').toLowerCase()+'.'+x;
+  todos('article').forEach(a=>{
+    const i=a.querySelector('figure img'),c=a.querySelector('textarea');
+    c.addEventListener('input',()=>{cambios=true;q('#copia').hidden=false;});
+    a.addEventListener('click',async e=>{const b=e.target.closest('[data-a]');if(!b)return;
+      if(b.dataset.a==='texto')copiar(c.value,'Texto copiado.');
+      else if(b.dataset.a==='bajar')fetch(a.querySelector('figure img,figure video').src).then(r=>r.blob()).then(x=>{const u=URL.createObjectURL(x);bajar(u,archivo(a,b.dataset.x||'jpg'));setTimeout(()=>URL.revokeObjectURL(u),60000);});
+      else try{
+        const k=document.createElement('canvas');k.width=i.naturalWidth;k.height=i.naturalHeight;k.getContext('2d').drawImage(i,0,0);
+        await navigator.clipboard.write([new ClipboardItem({'image/png':new Promise(r=>k.toBlob(r,'image/png'))})]);decir('Foto copiada. Pégala con Ctrl + V.');
+      }catch(x){decir('No se pudo copiar. Usa "Descargar foto".');}
+    });
+  });
+  q('#todo-t').onclick=()=>copiar([q('h1').textContent].concat(todos('article').map(a=>[a.dataset.n,a.querySelector('textarea').value.trim()]).filter(x=>x[1]).map(x=>x.join('\n'))).join('\n\n'),'Todo el texto copiado.');
+  if(q('#todo-f'))q('#todo-f').onclick=async()=>{const l=todos('article').filter(a=>a.querySelector('[data-a=imagen]'));for(const a of l){bajar(a.querySelector('figure img').src,archivo(a,'jpg'));await new Promise(r=>setTimeout(r,400));}decir(l.length===1?'Foto en Descargas.':l.length+' fotos en Descargas.');};
+  q('#copia').onclick=()=>{
+    todos('textarea').forEach(x=>x.defaultValue=x.value);const c=q('#copia');c.hidden=true;av.hidden=true;
+    const u=URL.createObjectURL(new Blob(['<!DOCTYPE html>'+document.documentElement.outerHTML],{type:'text/html'}));bajar(u,nombre+'_corregido.html');setTimeout(()=>URL.revokeObjectURL(u),60000);cambios=false;decir('Quedó en Descargas una copia con tus cambios.');};
+  addEventListener('beforeunload',e=>{if(cambios)e.preventDefault();});
+}
+async function prepararPC(){
+  const yo=++pcPrep,{t,fs}=menu,con=$('pc-videos').checked;pcListo=null;$('pc-enviar').disabled=$('pc-guardar').disabled=true;$('pc-peso').textContent='Preparando el archivo…';
+  try{
+    const a=await archivoPC(t,fs,con,()=>yo===pcPrep);if(yo!==pcPrep||!a)return;
+    pcListo=a;$('pc-enviar').disabled=$('pc-guardar').disabled=false;
+    $('pc-peso').textContent=`Pesa ${peso(a.size)}.`+(a.size>50*1048576?' Es muy pesado para enviarlo. Guárdalo en el celular y pásalo por cable, o quita los videos.':'');
+  }catch(e){if(yo===pcPrep){$('pc-peso').textContent='No se pudo preparar el archivo.';fallo(e);}}
+}
+$('pc-videos').onchange=prepararPC;
+$('d-pc').addEventListener('close',()=>{pcPrep++;pcListo=null;});
+$('pc-enviar').onclick=async()=>{
+  if(!pcListo)return;
+  if(navigator.canShare&&navigator.canShare({files:[pcListo]})){
+    try{await navigator.share({files:[pcListo]});$('d-pc').close();}catch(e){if(e.name!=='AbortError'){console.error(e);avisar('No se pudo enviar. Usa "Guardar en el celular" y adjúntalo como documento.');}}
+  }else{bajar(pcListo);avisar('Quedó en Descargas. Adjúntalo en WhatsApp como documento.');}
+};
+$('pc-guardar').onclick=()=>{if(pcListo){bajar(pcListo);avisar('Guardado en Descargas.');}};
 
 /* ---------- Video ---------- */
 const MAXV=120;let camv=null;
