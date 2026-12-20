@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Prueba de voz a texto</title><link rel="icon" href="viga-192.png">
+<style>
+*{box-sizing:border-box;margin:0}body{font:17px/1.5 "Segoe UI",system-ui,sans-serif;color:#16211d;background:#f3f4f0}
+header{background:#16211d;color:#fff;padding:16px 24px}h1{font-size:22px}header p{color:#b6c1bb;font-size:15px}
+main{max-width:860px;margin:0 auto;padding:24px;display:grid;gap:22px}h2{font-size:19px;margin-bottom:8px}
+label{display:flex;gap:10px;padding:7px 0;cursor:pointer}label input{width:20px;height:20px;margin-top:3px;accent-color:#16211d}small{display:block;color:#58635d;font-size:15px}
+button{font:600 16px "Segoe UI",system-ui,sans-serif;min-height:44px;padding:0 18px;border-radius:10px;border:2px solid #16211d;background:#fff;color:#16211d;cursor:pointer}button:disabled{opacity:.4;cursor:default}
+#ir{background:#ffc800;border-color:#ffc800;min-height:54px;font-size:18px}:focus-visible{outline:3px solid #1769c4;outline-offset:2px}
+#estado{font-weight:600}progress{width:100%;height:14px;accent-color:#16211d}.res{border-top:1px solid #cfd4ca;padding:16px 0;display:grid;gap:8px}.res p{white-space:pre-wrap;background:#fff;border:1px solid #cfd4ca;border-radius:10px;padding:12px 14px}.res audio{width:100%;height:40px}.mal{color:#b3261e}[hidden]{display:none!important}
+</style></head><body>
+<header><h1>Prueba de voz a texto</h1><p>Los audios se procesan en este computador. No se envían a ninguna parte.</p></header>
+<main>
+<section><h2>1. Elige el motor</h2>
+<label><input type="radio" name="m" value="base" checked><span>Rápido<small>Descarga unos 100 MB la primera vez.</small></span></label>
+<label><input type="radio" name="m" value="small"><span>Preciso<small>Descarga unos 270 MB la primera vez y demora más por audio.</small></span></label></section>
+<section><h2>2. Elige los audios</h2><div id="lista">Buscando audios en tus reportes…</div>
+<label><input type="checkbox" id="ej"><span>Audio de ejemplo en inglés<small>Sirve solo para comprobar que el motor funciona.</small></span></label></section>
+<section><button id="ir">Pasar a texto</button></section>
+<section id="av" hidden><p id="estado" role="status"></p><progress id="pr" max="100" value="0"></progress></section>
+<section id="sal"></section>
+</main>
+<script type="module">
+const $=i=>document.getElementById(i),V='4.3.2';
+const reloj=s=>`${Math.floor(s/60)}:${String(Math.floor(s%60)).padStart(2,'0')}`;
+/* Abre la base de la app solo para leer; si no existe, no la crea */
+const abrir=()=>new Promise(ok=>{const r=indexedDB.open('visit_plani');r.onupgradeneeded=()=>r.transaction.abort();r.onsuccess=()=>ok(r.result);r.onerror=e=>{e.preventDefault();ok(null);};});
+const todo=(d,s)=>new Promise((ok,mal)=>{const q=d.transaction(s).objectStore(s).getAll();q.onsuccess=()=>ok(q.result);q.onerror=()=>mal(q.error);});
+const audios=[];
+try{
+  const d=await abrir();
+  if(d){const ts=new Map((await todo(d,'tarjetas')).map(t=>[t.id,t])),fs=(await todo(d,'fotos')).filter(f=>f.tarjeta).sort((a,b)=>a.creada-b.creada),n={};
+    for(const f of fs){if(f.tipo==='video')continue;n[f.tarjeta]=(n[f.tarjeta]||0)+1;(f.audios||[]).forEach((a,i)=>audios.push({blob:a.blob,dur:a.dur,nom:`${ts.get(f.tarjeta)?.titulo||'Sin título'}, foto ${n[f.tarjeta]}, audio ${i+1}`}));}d.close();}
+}catch(e){console.error(e);}
+$('lista').textContent=audios.length?'':'No hay audios en los reportes de este navegador.';
+audios.forEach((a,i)=>{const l=document.createElement('label'),c=document.createElement('input'),s=document.createElement('span'),m=document.createElement('small');c.type='checkbox';c.value=i;c.checked=i<3;m.textContent=reloj(a.dur);s.append(a.nom,m);l.append(c,s);$('lista').append(l);});
+if(!audios.length)$('ej').checked=true;
+
+const codigo=`
+import {pipeline} from 'https://cdn.jsdelivr.net/npm/@huggingface/transformers@${V}';
+let p,cual;
+onmessage=async({data})=>{
+  try{
+    if(data.modelo){
+      if(cual!==data.modelo){if(p)await p.dispose();p=null;const b={};
+        p=await pipeline('automatic-speech-recognition','onnx-community/whisper-'+data.modelo,{device:'wasm',dtype:'q8',progress_callback:x=>{if(x.status==='progress'&&x.total){b[x.file]=[x.loaded,x.total];const v=Object.values(b);postMessage({baja:v.reduce((a,y)=>a+y[0],0),de:v.reduce((a,y)=>a+y[1],0)});}}});cual=data.modelo;}
+      postMessage({listo:true});
+    }else{
+      const t=performance.now(),r=await p(data.onda,{language:data.idioma,task:'transcribe',chunk_length_s:30,stride_length_s:5});
+      postMessage({texto:r.text.trim(),seg:(performance.now()-t)/1000});
+    }
+  }catch(e){postMessage({error:String(e&&e.message||e)});}
+};`;
+let w;
+function pedir(m,tr,alAvanzar){return new Promise((ok,mal)=>{
+  w.onmessage=({data:d})=>{if(d.baja!==undefined)alAvanzar&&alAvanzar(d);else if(d.error)mal(new Error(d.error));else ok(d);};
+  w.onerror=e=>{e.preventDefault();const x=new Error(e.message||'No se pudo cargar el motor de voz');x.carga=true;mal(x);};w.postMessage(m,tr||[]);});}
+async function onda(blob){const c=new AudioContext({sampleRate:16000});try{const b=await c.decodeAudioData(await blob.arrayBuffer());return new Float32Array(b.getChannelData(0));}finally{c.close();}}
+$('ir').onclick=async()=>{
+  const l=[...$('lista').querySelectorAll('input:checked')].map(c=>({...audios[+c.value],idioma:'spanish'}));
+  if($('ej').checked)l.push({nom:'Ejemplo en inglés',url:'https://huggingface.co/datasets/Xenova/transformers.js-docs/resolve/main/jfk.wav',idioma:'english'});
+  if(!l.length){$('av').hidden=false;$('pr').hidden=true;$('estado').className='mal';$('estado').textContent='Elige al menos un audio.';return;}
+  $('ir').disabled=true;$('av').hidden=false;$('pr').hidden=false;$('pr').removeAttribute('value');$('estado').className='';$('sal').replaceChildren();
+  const modelo=document.querySelector('[name=m]:checked').value;
+  try{
+    $('estado').textContent='Cargando el motor de voz…';
+    if(!w)w=new Worker(URL.createObjectURL(new Blob([codigo],{type:'text/javascript'})),{type:'module'});
+    const t0=performance.now();
+    await pedir({modelo},null,d=>{$('pr').value=100*d.baja/d.de;$('estado').textContent=`Descargando el motor: ${(d.baja/1e6).toFixed(0)} de ${(d.de/1e6).toFixed(0)} MB`;});
+    const carga=(performance.now()-t0)/1000;let n=0;
+    for(const a of l){
+      $('pr').value=100*n/l.length;$('estado').textContent=`Escuchando ${++n} de ${l.length}: ${a.nom}`;
+      const d=document.createElement('div'),h=document.createElement('h2'),p=document.createElement('p'),s=document.createElement('small'),au=document.createElement('audio');d.className='res';h.textContent=a.nom;
+      try{const b=a.blob||await(await fetch(a.url)).blob(),o=await onda(b),dur=o.length/16000;au.controls=true;au.src=URL.createObjectURL(b);
+        const r=await pedir({onda:o,idioma:a.idioma},[o.buffer]);p.textContent=r.texto||'(no se entendió nada)';s.textContent=`Audio de ${dur.toFixed(0)} s, demoró ${r.seg.toFixed(0)} s`;}
+      catch(e){if(e.carga)throw e;p.className='mal';p.textContent='No se pudo procesar: '+e.message;}
+      d.append(h,au,p,s);$('sal').append(d);
+    }
+    $('pr').value=100;$('estado').textContent=`Listo. Motor ${modelo==='base'?'rápido':'preciso'}, cargó en ${carga.toFixed(0)} s.`;
+  }catch(e){console.error(e);if(w){w.terminate();w=null;}$('pr').hidden=true;$('estado').className='mal';$('estado').textContent='No se pudo cargar el motor. Puede que esta red bloquee la descarga. Detalle: '+e.message;}
+  $('ir').disabled=false;
+};
+</script></body></html>
