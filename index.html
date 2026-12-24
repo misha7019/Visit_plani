@@ -68,8 +68,11 @@ textarea.campo{resize:none;line-height:1.4;font-size:17px;padding:12px 14px}
 .desc{flex:0 0 100%;display:grid}
 .desc textarea{min-height:76px;overflow:hidden}
 .desc .texto{justify-self:end;min-height:44px;font-size:15px}
-.datos{border:2px solid var(--linea);border-radius:14px;padding:12px 14px;display:grid;gap:10px;background:#fff}
-.datos h2{font-size:17px}
+.datos{display:grid;gap:12px}
+#d-req{width:min(520px,calc(100vw - 24px))}
+.req-voz{display:grid;gap:4px;margin-top:14px;border-top:1px solid var(--linea);padding-top:12px}
+.req-btn{width:100%;min-height:56px;border:2px solid var(--tinta);border-radius:12px;padding:8px 14px;text-align:left;display:grid;gap:2px;background:#fff}
+.req-btn b{font-size:17px}.req-btn span{font-size:14px;color:var(--gris)}.req-btn span:empty::before{content:'Toca para agregar días, dotación y requerimientos'}
 .nums{display:flex;gap:10px 20px;flex-wrap:wrap}
 .num{display:flex;align-items:center;gap:6px}.num span{min-width:84px;font-weight:600}
 .num button{width:44px;height:44px;border-radius:10px;border:2px solid var(--tinta);font-size:24px;font-weight:700;line-height:1}
@@ -151,7 +154,7 @@ body.soltar::after{content:"Suelta aquí para agregar el reporte";position:fixed
 </head>
 <body>
 <section id="inicio" class="vista" hidden>
-  <header class="barra"><h1>Visit Plani<small class="ver">Versión 8.3</small></h1><button class="guardar der2 solo-pc" id="agregar-pc">Agregar reporte</button><button class="ico der2" id="menu-g" aria-label="Más opciones"><svg><use href="#i-mas3"/></svg></button></header>
+  <header class="barra"><h1>Visit Plani<small class="ver">Versión 8.4</small></h1><button class="guardar der2 solo-pc" id="agregar-pc">Agregar reporte</button><button class="ico der2" id="menu-g" aria-label="Más opciones"><svg><use href="#i-mas3"/></svg></button></header>
   <div class="vacio" id="vacio"><h2><span class="no-pc">Crea tu primer reporte</span><span class="solo-pc">Agrega tu primer reporte</span></h2><p class="no-pc">Toma fotos, graba videos y explica lo que ves. El título es opcional.</p><p class="no-pc">Todo queda guardado solo en este celular.</p><p class="solo-pc">Para traer un reporte del celular, toca <b>⋮ › Enviar a mi PC</b>, descárgalo aquí y agrégalo. También puedes arrastrarlo a esta ventana.</p><p>Solo evidencia de terreno. No fotografíes documentos.</p></div>
   <div id="buscador" hidden><input class="campo" type="search" id="buscar" placeholder="Buscar por título, fecha, nombre o texto" aria-label="Buscar reportes"><p id="sin-res" hidden>No hay reportes con ese texto.</p></div>
   <ul class="lista" id="lista"></ul>
@@ -163,12 +166,7 @@ body.soltar::after{content:"Suelta aquí para agregar el reporte";position:fixed
   <div class="cuerpo">
     <label>Título (opcional)<input class="campo" id="t-titulo" maxlength="80" autocomplete="off" enterkeyhint="done"></label>
     <p class="auto">✓ Todo se guarda automáticamente</p>
-    <section class="datos" aria-labelledby="dt-t"><h2 id="dt-t">Datos de la tarea</h2>
-      <div class="nums"><div class="num" data-k="dias"><span>Días</span><button aria-label="Menos días">−</button><output>—</output><button aria-label="Más días">+</button></div>
-      <div class="num" data-k="dot"><span>Dotación</span><button aria-label="Menos personas">−</button><output>—</output><button aria-label="Más personas">+</button></div></div>
-      <p class="sub">Requerimientos (toca los que aplican)</p><div class="reqs" id="reqs"></div>
-      <input class="campo obs" id="dt-obs" maxlength="200" placeholder="Observación (opcional)" aria-label="Observación" autocomplete="off" enterkeyhint="done">
-    </section>
+    <button class="req-btn" id="ver-req"><b>Requerimientos</b><span id="req-res"></span></button>
     <p id="sin-fotos">Toma una foto o graba un video para empezar.</p>
     <button class="texto solo-pc" id="todo-texto" style="align-self:flex-start"><svg><use href="#i-copiar"/></svg>Copiar todo el texto</button>
     <div class="fotos" id="fotos"></div>
@@ -207,6 +205,15 @@ body.soltar::after{content:"Suelta aquí para agregar el reporte";position:fixed
 <dialog id="d-desc"><h2>Descripción</h2><textarea class="campo" id="desc" maxlength="4000" rows="6" aria-label="Descripción" placeholder="Qué viste, materiales, mano de obra…"></textarea><div class="acc"><button class="grande" data-cerrar>Guardar</button></div></dialog>
 <dialog id="d-general"><h2>Visit Plani</h2><button class="opcion" id="g-agregar"><svg><use href="#i-traer"/></svg>Agregar reporte</button><button class="opcion" id="g-exportar"><svg><use href="#i-llevar"/></svg>Exportar reportes</button><button class="opcion solo-pc" id="g-voz"><svg><use href="#i-mic"/></svg>Prueba de voz a texto</button><button class="opcion solo-pc" id="g-carpeta" hidden><svg><use href="#i-carp"/></svg><span></span></button><button class="opcion" id="g-nombre"><svg><use href="#i-per"/></svg><span></span></button><button class="texto centro ancho" data-cerrar>Cerrar</button></dialog>
 <dialog id="d-carpeta"><h2>Carpeta para guardar</h2><p id="cp-texto"></p><div class="acc apilado"><button class="grande" id="cp-elegir"></button><button class="grande segundo" id="cp-quitar">Volver a usar Descargas</button><button class="texto centro" data-cerrar>Cerrar</button></div></dialog>
+<dialog id="d-req" aria-labelledby="rq-t"><h2 id="rq-t">Requerimientos</h2>
+    <div class="datos">
+      <div class="nums"><div class="num" data-k="dias"><span>Días</span><button aria-label="Menos días">−</button><output>—</output><button aria-label="Más días">+</button></div>
+      <div class="num" data-k="dot"><span>Dotación</span><button aria-label="Menos personas">−</button><output>—</output><button aria-label="Más personas">+</button></div></div>
+      <p class="sub">Requerimientos (toca los que aplican)</p><div class="reqs" id="reqs"></div>
+      <input class="campo obs" id="dt-obs" maxlength="200" placeholder="Observación (opcional)" aria-label="Observación" autocomplete="off" enterkeyhint="done">
+    </div>
+    <div class="req-voz"><p class="sub">Audios del reporte</p><div id="req-audios"></div><button class="grabar" id="req-grabar"></button></div>
+    <div class="acc"><button class="grande" id="req-ok">Guardar</button></div></dialog>
 <dialog id="d-nombre"><form method="dialog"><h2>Tu nombre</h2><p>Aparece en los reportes que envías, para saber quién los hizo.</p><input class="campo" id="nombre" maxlength="40" autocomplete="name" aria-label="Tu nombre"><div class="acc"><button type="button" class="grande segundo" data-cerrar>Cancelar</button><button class="grande" value="si">Guardar</button></div></form></dialog>
 <dialog id="d-imp"><h2 id="imp-t"></h2><p id="imp-p"></p><div class="acc apilado" id="imp-b"><button class="grande" data-v="copia">Guardar como copia</button><button class="grande segundo" data-v="reemplazar">Reemplazar</button><button class="texto centro" data-v="">Cancelar</button></div></dialog>
 <dialog id="d-menu"><h2 id="m-titulo"></h2><button class="opcion" id="m-pc"><svg><use href="#i-pc"/></svg><span></span></button><button class="opcion peligro" id="m-borrar"><svg><use href="#i-bas"/></svg>Eliminar</button><button class="texto centro ancho" data-cerrar>Cerrar</button></dialog>
@@ -296,7 +303,7 @@ const ancho=matchMedia('(min-width:900px)');
 const yo={get n(){try{return localStorage.getItem('autor')||'';}catch(e){return'';}},set n(v){try{localStorage.setItem('autor',v.trim().slice(0,40));}catch(e){}}};
 const autor=t=>t.autor||yo.n;
 const plano=x=>x.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
-const REQS=['Andamio','Limpieza','Grúa / izaje','Bloqueo','Trabajo en altura','Materiales'];
+const REQS=['Andamio','Limpieza','Bloqueo','Materiales','Topografía','Ingeniería'];
 const datosDe=t=>{const d=t.datos||{};return{dias:d.dias|0,dot:d.dot|0,req:Array.isArray(d.req)?d.req:[],obs:d.obs||''};};
 function resumen(t){const d=datosDe(t),p=[];if(d.dias)p.push(d.dias===1?'1 día':d.dias+' días');if(d.dot)p.push(d.dot===1?'1 persona':d.dot+' personas');
   return p.concat(REQS.filter(x=>d.req.includes(x)),d.obs.trim()?[d.obs.trim()]:[]).join(' · ');}
@@ -369,10 +376,10 @@ $('f-gal').onchange=async e=>{
 /* ---------- Audio: siempre pertenece a una foto ---------- */
 const audiosDe=f=>f.audios||[];
 const reloj=s=>`${Math.floor(s/60)}:${String(Math.floor(s%60)).padStart(2,'0')}`;
-const cambiarAudios=(id,fn)=>bd(['fotos'],'readwrite',t=>{const o=t.objectStore('fotos'),q=o.get(id);q.onsuccess=()=>{const f=q.result;if(f){f.audios=fn(audiosDe(f));o.put(f);}}});
+const cambiarAudios=(id,fn,tienda='fotos')=>bd([tienda],'readwrite',t=>{const o=t.objectStore(tienda),q=o.get(id);q.onsuccess=()=>{const f=q.result;if(f){f.audios=fn(audiosDe(f));o.put(f);}}});
 let grab=null;
 /* aviso(segundos) mientras graba, aviso(null) al terminar */
-async function grabar(idFoto,aviso){
+async function grabar(idFoto,aviso,tienda='fotos'){
   if(grab)return;callar();
   const g=grab={aviso,trozos:[],cola:Promise.resolve()};
   try{
@@ -384,7 +391,7 @@ async function grabar(idFoto,aviso){
     /* Se va guardando cada 3 segundos: si el celular se apaga, queda lo grabado */
     g.rec.ondataavailable=e=>{if(!e.data.size)return;g.trozos.push(e.data);a.dur=g.dur||seg();
       const v={...a,blob:new Blob(g.trozos,{type:g.rec.mimeType})};
-      g.cola=g.cola.then(()=>cambiarAudios(idFoto,l=>[...l.filter(x=>x.id!==a.id),v])).catch(fallo);};
+      g.cola=g.cola.then(()=>cambiarAudios(idFoto,l=>[...l.filter(x=>x.id!==a.id),v],tienda)).catch(fallo);};
     g.fin=new Promise(ok=>g.rec.onstop=ok);g.seg=seg;
     m.getAudioTracks()[0].onended=()=>parar().then(()=>{if(!$('tarjeta').hidden)ruta();});
     g.ini=performance.now();g.rec.start(3000);aviso(0);g.tic=setInterval(()=>aviso(seg()),250);
@@ -453,7 +460,7 @@ async function verInicio(){
   for(const t of ts){
     const fs=await fotosDe(t.id);
     if(!fs.length&&!t.titulo.trim()){await bd(['tarjetas'],'readwrite',x=>{x.objectStore('tarjetas').delete(t.id)});continue;}
-    const na=fs.reduce((a,f)=>a+audiosDe(f).length,0),li=document.createElement('li'),b=document.createElement('button');b.className='fila';
+    const na=fs.reduce((a,f)=>a+audiosDe(f).length,audiosDe(t).length),li=document.createElement('li'),b=document.createElement('button');b.className='fila';
     const im=document.createElement('img');im.className='mini';im.alt='';if(fs[0])im.src=url(fs[0].mini);
     const d=document.createElement('div'),n=document.createElement('b'),s=document.createElement('span');
     n.textContent=titulo(t);s.textContent=`${contar(fs)}${na?` · ${na} ${na===1?'audio':'audios'}`:''} · ${fecha(t.creada)}, ${hora(t.creada)}`+(t.autor&&t.autor!==yo.n?` · De ${t.autor}`:'');
@@ -471,7 +478,7 @@ $('nuevo').onclick=async()=>{
 /* ---------- Reporte ---------- */
 let actual=null,fotosT=[],cosasT=[];
 async function verTarjeta(t){
-  const todo=await fotosDe(t.id);actual=t;fotosT=todo.filter(f=>!esVideo(f));cosasT=todo;verDatos();
+  const todo=await fotosDe(t.id);actual=t;fotosT=todo.filter(f=>!esVideo(f));cosasT=todo;verBotonReq();
   $('t-titulo').value=t.titulo;$('t-titulo').placeholder=porDefecto(t);
   let nf=0,nv=0;$('fotos').replaceChildren(...todo.map(f=>esVideo(f)?filaVideo(f,nv++):filaFoto(f,nf++)));
   $('sin-fotos').hidden=!!todo.length;$('compartir').hidden=!fotosT.length;$('otra').classList.toggle('segundo',!!todo.length);
@@ -507,7 +514,29 @@ async function agrandar(){
     try{const b=await aBlob(await marcada(f,1400),.88);if(v!==turno)return;l[i].querySelector('.abrir img').src=url(b);}catch(e){console.error(e);}}
 }
 ancho.addEventListener('change',()=>{if(!$('tarjeta').hidden)ruta();});
-function guardarDatos(d){actual.datos=d;cambiar('tarjetas',actual.id,{datos:d}).catch(fallo);}
+function verBotonReq(){
+  const n=audiosDe(actual).length;$('req-res').textContent=[resumen(actual),n?(n===1?'1 audio':n+' audios'):''].filter(Boolean).join(' · ');
+}
+async function verAudiosReq(){
+  const t=actual,l=audiosDe(t);
+  $('req-audios').replaceChildren(...l.map((a,j)=>{
+    const r=document.createElement('div'),o=document.createElement('button'),x=document.createElement('button'),k=document.createElement('small');
+    r.className='audio';o.className='oir';o.innerHTML=ico('play');k.textContent=reloj(a.dur);o.append('Audio '+(j+1),k);o.onclick=()=>oir(a,o,k);
+    x.className='ico peligro';x.innerHTML=ico('bas');x.setAttribute('aria-label','Borrar audio '+(j+1)+' del reporte');
+    x.onclick=async()=>{callar();if(!await confirmar(`¿Borrar el audio ${j+1} del reporte?`))return;$('d-req').open||$('d-req').showModal();
+      try{await cambiarAudios(t.id,z=>z.filter(y=>y.id!==a.id),'tarjetas');await recargarReq();}catch(e){fallo(e);}};
+    r.append(o,x);return r;}));
+  $('req-grabar').innerHTML=ico('mic')+'Grabar';$('req-grabar').classList.remove('rojo');verBotonReq();
+}
+async function recargarReq(){const t=await leer('tarjetas',actual.id);if(t&&actual&&t.id===actual.id){actual.audios=t.audios;}await verAudiosReq();}
+$('ver-req').onclick=()=>{verDatos();verAudiosReq();$('d-req').showModal();};
+$('req-ok').onclick=()=>$('d-req').close();
+$('d-req').addEventListener('close',()=>{callar();parar();verBotonReq();if(!$('tarjeta').hidden&&actual)ruta();});
+$('req-grabar').onclick=()=>grab?parar():grabar(actual.id,s=>{
+  if(s===null){recargarReq();return;}
+  $('req-grabar').classList.add('rojo');$('req-grabar').innerHTML=ico('alto')+'Detener '+reloj(s);
+},'tarjetas');
+function guardarDatos(d){actual.datos=d;cambiar('tarjetas',actual.id,{datos:d}).catch(fallo);verBotonReq();}
 function verDatos(){
   const d=datosDe(actual);
   document.querySelectorAll('.num').forEach(n=>{const v=d[n.dataset.k];n.querySelector('output').textContent=v||'—';n.querySelector('button').disabled=!v;});
@@ -604,8 +633,9 @@ async function archivoPC(lista,conVideos,sigue){
   p.push(`<!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${uno?esc(titulo(t0)):'Reportes de Visit Plani'}</title><style>${CSS_PC}</style></head><body><header><div><h1>${uno?esc(titulo(t0)):lista.length+' reportes'}</h1><p>${uno?sub(t0,lista[0].fs):'Exportados el '+fecha(Date.now())}</p></div><nav><button id="todo-t">Copiar todo el texto</button>${lista.some(x=>x.fs.some(f=>!esVideo(f)))?'<button id="todo-f">Descargar todas las fotos</button>':''}<button id="copia" hidden>Guardar mis cambios</button></nav></header>`);
   for(const{t,fs}of lista){
     let nf=0,nv=0;
-    p.push(`<main data-nombre="${esc(nombre(t))}" data-t="${at({id:t.id,n:t.n,titulo:t.titulo,creada:t.creada,autor:autor(t),datos:datosDe(t)})}">`);
+    p.push(`<main data-nombre="${esc(nombre(t))}" data-t="${at({id:t.id,n:t.n,titulo:t.titulo,creada:t.creada,autor:autor(t),datos:datosDe(t),audios:audiosDe(t).map(a=>({id:a.id,dur:a.dur,creado:a.creado}))})}">`);
     if(uno&&resumen(t))p.push(`<p class="datos">${esc(resumen(t))}</p>`);
+    if(audiosDe(t).length){p.push('<section class="au-rep"><h2>Audios del reporte</h2>');for(const[j,a]of audiosDe(t).entries())p.push(`<div class="au"><span>Audio ${j+1}, ${reloj(a.dur)}</span><audio controls preload="metadata" src="`,await aData(a.blob),'"></audio></div>');p.push('</section>');}
     if(!uno)p.push(`<h2 class="tit"><span>${esc(titulo(t))}</span> <small>${sub(t,fs)}</small></h2>`+(resumen(t)?`<p class="datos">${esc(resumen(t))}</p>`:''));
     for(const f of fs){
       if(!sigue())return null;
@@ -632,7 +662,7 @@ button{font:600 16px "Segoe UI",system-ui,sans-serif;min-height:42px;padding:0 1
 main{max-width:1320px;margin:0 auto;padding:8px 32px 32px}article{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(320px,1fr);gap:32px;padding:28px 0;border-bottom:1px solid #cfd4ca}figure img,figure video{display:block;max-width:100%;max-height:78vh;margin:0 auto;border-radius:8px}figure video{width:100%;background:#000}.falta{background:#e3e6de;border-radius:8px;padding:20px;text-align:center}.falta p{margin-top:12px}
 h2{font-size:21px;margin-bottom:8px}small{font-weight:400;font-size:15px;color:#58635d}textarea{width:100%;min-height:150px;font:inherit;color:inherit;padding:12px 14px;border:2px solid #cfd4ca;border-radius:10px;background:#fff;resize:vertical;field-sizing:content}.b{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}.au{display:flex;align-items:center;gap:14px;margin-top:14px}.au span{white-space:nowrap}.au audio{flex:1;min-width:0;height:42px}
 .tit{font-size:26px;padding-top:28px;border:0}.tit+article{padding-top:12px}main+main{border-top:4px solid #16211d}
-main>.datos{font-weight:600;padding:18px 0 0;font-size:18px}
+main>.datos{font-weight:600;padding:18px 0 0;font-size:18px}.au-rep{padding:18px 0;border-bottom:1px solid #cfd4ca;max-width:640px}.au-rep h2{font-size:19px}
 footer{text-align:center;color:#58635d;padding:0 20px 32px;font-size:15px}#av{position:fixed;left:50%;bottom:28px;transform:translateX(-50%);background:#111;color:#fff;padding:12px 22px;border-radius:10px}[hidden]{display:none!important}
 @media(max-width:860px){article{grid-template-columns:minmax(0,1fr);gap:16px}main{padding:8px 16px 24px}header{position:static;padding:14px 16px}}`;
 /* Esta función viaja dentro del archivo y corre en el PC */
@@ -706,7 +736,7 @@ async function leerArchivo(a){
     if(!m.querySelector('article[data-n]')&&!m.dataset.t)continue;
     /* Los archivos de la versión 7 no traen los datos: se sacan de lo que se ve */
     let t;if(m.dataset.t)t=JSON.parse(m.dataset.t);else{const x=(doc.querySelector('header p')||{}).textContent||'',d=x.match(/(\d\d)-(\d\d)-(\d{4})/);t={titulo:doc.querySelector('h1').textContent,creada:d?+new Date(+d[3],d[2]-1,+d[1]):a.lastModified};}
-    const r={t:{id:idOk(t.id),n:num(t.n,1),titulo:String(t.titulo||'').slice(0,80),creada:num(t.creada,Date.now()),autor:String(t.autor||'').slice(0,40),datos:datosOk(t.datos)},arts:[]};
+    const r={t:{id:idOk(t.id),n:num(t.n,1),titulo:String(t.titulo||'').slice(0,80),creada:num(t.creada,Date.now()),autor:String(t.autor||'').slice(0,40),datos:datosOk(t.datos)},arts:[],au:[...m.querySelectorAll(':scope>.au-rep audio')],auMeta:Array.isArray(t.audios)?t.audios:[]};
     for(const x of m.querySelectorAll('article[data-n]')){
       const hm=(((x.querySelector('h2 small')||{}).textContent)||'').match(/(\d\d):(\d\d)/);
       const f=x.dataset.f?JSON.parse(x.dataset.f):{marcas:[],audios:[],tipo:x.dataset.n.startsWith('Video')?'video':undefined,creada:r.t.creada+(hm?(hm[1]*60+ +hm[2])*60000:0)+r.arts.length};
@@ -753,6 +783,7 @@ async function agregarArchivos(files){
       trabajar(`${n+1} de ${total.length}: ${titulo(r.t)}`);
       const dup=hay.has(r.t.id),copia=dup&&modo==='copia';if(copia){r.t.id=uid();r.t.titulo=(titulo(r.t)+' (copia)').slice(0,80);}
       const l=[];for(const x of r.arts)l.push(await armarFoto(x,r.t,copia));
+      r.t.audios=[];for(const[i,a]of r.au.entries()){const d=r.auMeta[i]||{};r.t.audios.push({id:idOk(d.id),creado:num(d.creado,r.t.creada),dur:num(d.dur,0),blob:await deData(a.getAttribute('src'),'audio')});}
       const viejas=dup&&!copia?await fotosDe(r.t.id):[];
       await bd(['tarjetas','fotos'],'readwrite',t=>{for(const f of viejas)borrarFoto(t,f.id);t.objectStore('tarjetas').put(r.t);const o=t.objectStore('fotos');for(const{g,orig}of l){if(orig)o.put({id:'o'+g.id,original:orig});o.put(g);}});
       hay.set(r.t.id,r.t);n++;
