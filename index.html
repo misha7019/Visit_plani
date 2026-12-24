@@ -68,6 +68,19 @@ textarea.campo{resize:none;line-height:1.4;font-size:17px;padding:12px 14px}
 .desc{flex:0 0 100%;display:grid}
 .desc textarea{min-height:76px;overflow:hidden}
 .desc .texto{justify-self:end;min-height:44px;font-size:15px}
+.datos{border:2px solid var(--linea);border-radius:14px;padding:12px 14px;display:grid;gap:10px;background:#fff}
+.datos h2{font-size:17px}
+.nums{display:flex;gap:10px 20px;flex-wrap:wrap}
+.num{display:flex;align-items:center;gap:6px}.num span{min-width:84px;font-weight:600}
+.num button{width:44px;height:44px;border-radius:10px;border:2px solid var(--tinta);font-size:24px;font-weight:700;line-height:1}
+.num output{min-width:34px;text-align:center;font-size:20px;font-weight:700;font-variant-numeric:tabular-nums}
+.datos .sub{font-size:15px;color:var(--gris)}
+.reqs{display:flex;flex-wrap:wrap;gap:8px}
+.reqs button{min-height:44px;padding:0 14px;border-radius:22px;border:2px solid var(--linea);font-weight:600;font-size:15px;background:#fff}
+.reqs button[aria-pressed=true]{background:var(--tinta);border-color:var(--tinta);color:#fff}
+.reqs button[aria-pressed=true]::before{content:"✓ "}
+.obs{min-height:48px;font-size:16px}
+.fila .res{display:block;color:var(--tinta);font-size:14px;font-weight:600}
 #sin-fotos{color:var(--gris)}
 .texto{min-height:48px;padding:0 4px;font-weight:600;display:inline-flex;align-items:center;gap:8px}
 .peligro{color:var(--rojo)}
@@ -138,7 +151,7 @@ body.soltar::after{content:"Suelta aquí para agregar el reporte";position:fixed
 </head>
 <body>
 <section id="inicio" class="vista" hidden>
-  <header class="barra"><h1>Visit Plani<small class="ver">Versión 8.2</small></h1><button class="guardar der2 solo-pc" id="agregar-pc">Agregar reporte</button><button class="ico der2" id="menu-g" aria-label="Más opciones"><svg><use href="#i-mas3"/></svg></button></header>
+  <header class="barra"><h1>Visit Plani<small class="ver">Versión 8.3</small></h1><button class="guardar der2 solo-pc" id="agregar-pc">Agregar reporte</button><button class="ico der2" id="menu-g" aria-label="Más opciones"><svg><use href="#i-mas3"/></svg></button></header>
   <div class="vacio" id="vacio"><h2><span class="no-pc">Crea tu primer reporte</span><span class="solo-pc">Agrega tu primer reporte</span></h2><p class="no-pc">Toma fotos, graba videos y explica lo que ves. El título es opcional.</p><p class="no-pc">Todo queda guardado solo en este celular.</p><p class="solo-pc">Para traer un reporte del celular, toca <b>⋮ › Enviar a mi PC</b>, descárgalo aquí y agrégalo. También puedes arrastrarlo a esta ventana.</p><p>Solo evidencia de terreno. No fotografíes documentos.</p></div>
   <div id="buscador" hidden><input class="campo" type="search" id="buscar" placeholder="Buscar por título, fecha, nombre o texto" aria-label="Buscar reportes"><p id="sin-res" hidden>No hay reportes con ese texto.</p></div>
   <ul class="lista" id="lista"></ul>
@@ -150,6 +163,12 @@ body.soltar::after{content:"Suelta aquí para agregar el reporte";position:fixed
   <div class="cuerpo">
     <label>Título (opcional)<input class="campo" id="t-titulo" maxlength="80" autocomplete="off" enterkeyhint="done"></label>
     <p class="auto">✓ Todo se guarda automáticamente</p>
+    <section class="datos" aria-labelledby="dt-t"><h2 id="dt-t">Datos de la tarea</h2>
+      <div class="nums"><div class="num" data-k="dias"><span>Días</span><button aria-label="Menos días">−</button><output>—</output><button aria-label="Más días">+</button></div>
+      <div class="num" data-k="dot"><span>Dotación</span><button aria-label="Menos personas">−</button><output>—</output><button aria-label="Más personas">+</button></div></div>
+      <p class="sub">Requerimientos (toca los que aplican)</p><div class="reqs" id="reqs"></div>
+      <input class="campo obs" id="dt-obs" maxlength="200" placeholder="Observación (opcional)" aria-label="Observación" autocomplete="off" enterkeyhint="done">
+    </section>
     <p id="sin-fotos">Toma una foto o graba un video para empezar.</p>
     <button class="texto solo-pc" id="todo-texto" style="align-self:flex-start"><svg><use href="#i-copiar"/></svg>Copiar todo el texto</button>
     <div class="fotos" id="fotos"></div>
@@ -277,6 +296,10 @@ const ancho=matchMedia('(min-width:900px)');
 const yo={get n(){try{return localStorage.getItem('autor')||'';}catch(e){return'';}},set n(v){try{localStorage.setItem('autor',v.trim().slice(0,40));}catch(e){}}};
 const autor=t=>t.autor||yo.n;
 const plano=x=>x.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
+const REQS=['Andamio','Limpieza','Grúa / izaje','Bloqueo','Trabajo en altura','Materiales'];
+const datosDe=t=>{const d=t.datos||{};return{dias:d.dias|0,dot:d.dot|0,req:Array.isArray(d.req)?d.req:[],obs:d.obs||''};};
+function resumen(t){const d=datosDe(t),p=[];if(d.dias)p.push(d.dias===1?'1 día':d.dias+' días');if(d.dot)p.push(d.dot===1?'1 persona':d.dot+' personas');
+  return p.concat(REQS.filter(x=>d.req.includes(x)),d.obs.trim()?[d.obs.trim()]:[]).join(' · ');}
 const porDefecto=t=>`Reporte ${t.n}, ${hora(t.creada)}`;
 const titulo=t=>(t.titulo||'').trim()||porDefecto(t);
 
@@ -434,8 +457,8 @@ async function verInicio(){
     const im=document.createElement('img');im.className='mini';im.alt='';if(fs[0])im.src=url(fs[0].mini);
     const d=document.createElement('div'),n=document.createElement('b'),s=document.createElement('span');
     n.textContent=titulo(t);s.textContent=`${contar(fs)}${na?` · ${na} ${na===1?'audio':'audios'}`:''} · ${fecha(t.creada)}, ${hora(t.creada)}`+(t.autor&&t.autor!==yo.n?` · De ${t.autor}`:'');
-    li.dataset.txt=plano([titulo(t),fecha(t.creada),autor(t),...fs.map(f=>f.desc||'')].join(' '));
-    d.append(n,s);b.append(im,d);b.onclick=()=>ir('#/t/'+t.id);const x=document.createElement('button');x.className='ico puntos';x.setAttribute('aria-label','Opciones de '+titulo(t));
+    li.dataset.txt=plano([titulo(t),fecha(t.creada),autor(t),resumen(t),...fs.map(f=>f.desc||'')].join(' '));
+    d.append(n,s);if(resumen(t)){const z=document.createElement('span');z.className='res';z.textContent=resumen(t);d.append(z);}b.append(im,d);b.onclick=()=>ir('#/t/'+t.id);const x=document.createElement('button');x.className='ico puntos';x.setAttribute('aria-label','Opciones de '+titulo(t));
     x.innerHTML=ico('mas3');x.onclick=()=>verMenu(t,fs);li.append(b,x);filas.push(li);
   }
   $('lista').replaceChildren(...filas);$('lista').hidden=!filas.length;$('vacio').hidden=!!filas.length;$('buscador').hidden=filas.length<4;if(filas.length<4)$('buscar').value='';filtrar();
@@ -448,7 +471,7 @@ $('nuevo').onclick=async()=>{
 /* ---------- Reporte ---------- */
 let actual=null,fotosT=[],cosasT=[];
 async function verTarjeta(t){
-  const todo=await fotosDe(t.id);actual=t;fotosT=todo.filter(f=>!esVideo(f));cosasT=todo;
+  const todo=await fotosDe(t.id);actual=t;fotosT=todo.filter(f=>!esVideo(f));cosasT=todo;verDatos();
   $('t-titulo').value=t.titulo;$('t-titulo').placeholder=porDefecto(t);
   let nf=0,nv=0;$('fotos').replaceChildren(...todo.map(f=>esVideo(f)?filaVideo(f,nv++):filaFoto(f,nf++)));
   $('sin-fotos').hidden=!!todo.length;$('compartir').hidden=!fotosT.length;$('otra').classList.toggle('segundo',!!todo.length);
@@ -484,8 +507,20 @@ async function agrandar(){
     try{const b=await aBlob(await marcada(f,1400),.88);if(v!==turno)return;l[i].querySelector('.abrir img').src=url(b);}catch(e){console.error(e);}}
 }
 ancho.addEventListener('change',()=>{if(!$('tarjeta').hidden)ruta();});
+function guardarDatos(d){actual.datos=d;cambiar('tarjetas',actual.id,{datos:d}).catch(fallo);}
+function verDatos(){
+  const d=datosDe(actual);
+  document.querySelectorAll('.num').forEach(n=>{const v=d[n.dataset.k];n.querySelector('output').textContent=v||'—';n.querySelector('button').disabled=!v;});
+  $('reqs').replaceChildren(...REQS.map(x=>{const b=document.createElement('button');b.textContent=x;b.setAttribute('aria-pressed',d.req.includes(x));
+    b.onclick=()=>{const e=datosDe(actual);e.req=e.req.includes(x)?e.req.filter(y=>y!==x):REQS.filter(y=>y===x||e.req.includes(y));guardarDatos(e);verDatos();};return b;}));
+  if(document.activeElement!==$('dt-obs'))$('dt-obs').value=d.obs;
+}
+document.querySelectorAll('.num').forEach(n=>{const[menos,mas]=n.querySelectorAll('button');
+  const mover=k=>{const e=datosDe(actual);e[n.dataset.k]=Math.max(0,Math.min(999,e[n.dataset.k]+k));guardarDatos(e);verDatos();};menos.onclick=()=>mover(-1);mas.onclick=()=>mover(1);});
+$('dt-obs').oninput=()=>{const e=datosDe(actual);e.obs=$('dt-obs').value;guardarDatos(e);};
+$('dt-obs').onkeydown=e=>{if(e.key==='Enter')$('dt-obs').blur();};
 $('todo-texto').onclick=async()=>{
-  let a=0,b=0;const x=[titulo(actual)];for(const f of cosasT){const q=esVideo(f)?'Video '+(++b):'Foto '+(++a);if((f.desc||'').trim())x.push(q+'\n'+f.desc.trim());}
+  let a=0,b=0;const x=[titulo(actual)];if(resumen(actual))x.push(resumen(actual));for(const f of cosasT){const q=esVideo(f)?'Video '+(++b):'Foto '+(++a);if((f.desc||'').trim())x.push(q+'\n'+f.desc.trim());}
   try{await navigator.clipboard.writeText(x.join('\n\n'));avisar('Todo el texto copiado.');}catch(e){fallo(e);}
 };
 function cuadro(f,de){
@@ -569,8 +604,9 @@ async function archivoPC(lista,conVideos,sigue){
   p.push(`<!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${uno?esc(titulo(t0)):'Reportes de Visit Plani'}</title><style>${CSS_PC}</style></head><body><header><div><h1>${uno?esc(titulo(t0)):lista.length+' reportes'}</h1><p>${uno?sub(t0,lista[0].fs):'Exportados el '+fecha(Date.now())}</p></div><nav><button id="todo-t">Copiar todo el texto</button>${lista.some(x=>x.fs.some(f=>!esVideo(f)))?'<button id="todo-f">Descargar todas las fotos</button>':''}<button id="copia" hidden>Guardar mis cambios</button></nav></header>`);
   for(const{t,fs}of lista){
     let nf=0,nv=0;
-    p.push(`<main data-nombre="${esc(nombre(t))}" data-t="${at({id:t.id,n:t.n,titulo:t.titulo,creada:t.creada,autor:autor(t)})}">`);
-    if(!uno)p.push(`<h2 class="tit"><span>${esc(titulo(t))}</span> <small>${sub(t,fs)}</small></h2>`);
+    p.push(`<main data-nombre="${esc(nombre(t))}" data-t="${at({id:t.id,n:t.n,titulo:t.titulo,creada:t.creada,autor:autor(t),datos:datosDe(t)})}">`);
+    if(uno&&resumen(t))p.push(`<p class="datos">${esc(resumen(t))}</p>`);
+    if(!uno)p.push(`<h2 class="tit"><span>${esc(titulo(t))}</span> <small>${sub(t,fs)}</small></h2>`+(resumen(t)?`<p class="datos">${esc(resumen(t))}</p>`:''));
     for(const f of fs){
       if(!sigue())return null;
       const v=esVideo(f),n=v?++nv:++nf,q=(v?'Video ':'Foto ')+n,va=v&&conVideos&&!f.falta;
@@ -596,6 +632,7 @@ button{font:600 16px "Segoe UI",system-ui,sans-serif;min-height:42px;padding:0 1
 main{max-width:1320px;margin:0 auto;padding:8px 32px 32px}article{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(320px,1fr);gap:32px;padding:28px 0;border-bottom:1px solid #cfd4ca}figure img,figure video{display:block;max-width:100%;max-height:78vh;margin:0 auto;border-radius:8px}figure video{width:100%;background:#000}.falta{background:#e3e6de;border-radius:8px;padding:20px;text-align:center}.falta p{margin-top:12px}
 h2{font-size:21px;margin-bottom:8px}small{font-weight:400;font-size:15px;color:#58635d}textarea{width:100%;min-height:150px;font:inherit;color:inherit;padding:12px 14px;border:2px solid #cfd4ca;border-radius:10px;background:#fff;resize:vertical;field-sizing:content}.b{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}.au{display:flex;align-items:center;gap:14px;margin-top:14px}.au span{white-space:nowrap}.au audio{flex:1;min-width:0;height:42px}
 .tit{font-size:26px;padding-top:28px;border:0}.tit+article{padding-top:12px}main+main{border-top:4px solid #16211d}
+main>.datos{font-weight:600;padding:18px 0 0;font-size:18px}
 footer{text-align:center;color:#58635d;padding:0 20px 32px;font-size:15px}#av{position:fixed;left:50%;bottom:28px;transform:translateX(-50%);background:#111;color:#fff;padding:12px 22px;border-radius:10px}[hidden]{display:none!important}
 @media(max-width:860px){article{grid-template-columns:minmax(0,1fr);gap:16px}main{padding:8px 16px 24px}header{position:static;padding:14px 16px}}`;
 /* Esta función viaja dentro del archivo y corre en el PC */
@@ -661,13 +698,15 @@ function marcaOk(m){
   if(m.k==='texto')return[m.x,m.y,m.s].every(Number.isFinite)&&typeof m.t==='string'?{k:m.k,c:m.c,x:m.x,y:m.y,s:m.s,t:m.t.slice(0,40)}:null;
   return(m.k==='circulo'||m.k==='flecha')&&[m.x1,m.y1,m.x2,m.y2].every(Number.isFinite)?{k:m.k,c:m.c,x1:m.x1,y1:m.y1,x2:m.x2,y2:m.y2}:null;
 }
+function datosOk(d){if(!d||typeof d!=='object')return undefined;const n=v=>Number.isFinite(v)?Math.max(0,Math.min(999,v|0)):0;
+  return{dias:n(d.dias),dot:n(d.dot),req:REQS.filter(x=>Array.isArray(d.req)&&d.req.includes(x)),obs:String(d.obs||'').slice(0,200)};}
 async function leerArchivo(a){
   const doc=new DOMParser().parseFromString(await a.text(),'text/html'),out=[];
   for(const m of doc.querySelectorAll('main')){
     if(!m.querySelector('article[data-n]')&&!m.dataset.t)continue;
     /* Los archivos de la versión 7 no traen los datos: se sacan de lo que se ve */
     let t;if(m.dataset.t)t=JSON.parse(m.dataset.t);else{const x=(doc.querySelector('header p')||{}).textContent||'',d=x.match(/(\d\d)-(\d\d)-(\d{4})/);t={titulo:doc.querySelector('h1').textContent,creada:d?+new Date(+d[3],d[2]-1,+d[1]):a.lastModified};}
-    const r={t:{id:idOk(t.id),n:num(t.n,1),titulo:String(t.titulo||'').slice(0,80),creada:num(t.creada,Date.now()),autor:String(t.autor||'').slice(0,40)},arts:[]};
+    const r={t:{id:idOk(t.id),n:num(t.n,1),titulo:String(t.titulo||'').slice(0,80),creada:num(t.creada,Date.now()),autor:String(t.autor||'').slice(0,40),datos:datosOk(t.datos)},arts:[]};
     for(const x of m.querySelectorAll('article[data-n]')){
       const hm=(((x.querySelector('h2 small')||{}).textContent)||'').match(/(\d\d):(\d\d)/);
       const f=x.dataset.f?JSON.parse(x.dataset.f):{marcas:[],audios:[],tipo:x.dataset.n.startsWith('Video')?'video':undefined,creada:r.t.creada+(hm?(hm[1]*60+ +hm[2])*60000:0)+r.arts.length};
@@ -938,11 +977,11 @@ function lineas(c,t,ancho){
 }
 async function hoja(f,t,i,n){
   const im=unir((await cargar(await original(f),1600)).c,f),W=Math.max(im.width,900),m=36,c=document.createElement('canvas'),x=c.getContext('2d');
-  x.font=letra(44);const ls=lineas(x,titulo(t),W-2*m),cab=m*2+ls.length*54,ih=Math.round(im.height*W/im.width);
+  x.font=letra(44);const ls=lineas(x,titulo(t),W-2*m);x.font='600 32px system-ui,Roboto,sans-serif';const rs=resumen(t)?lineas(x,resumen(t),W-2*m):[];const cab=m*2+ls.length*54+rs.length*42,ih=Math.round(im.height*W/im.width);
   const normal=n=>`400 ${n}px system-ui,Roboto,sans-serif`;x.font=normal(34);
   const ds=(f.desc||'').trim()?f.desc.trim().split('\n').flatMap(p=>p.trim()?lineas(x,p,W-2*m):['']):[],dh=ds.length?ds.length*46+m:0;
   c.width=W;c.height=cab+ih+dh+84;x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);
-  x.fillStyle='#16211d';x.font=letra(44);x.textBaseline='middle';ls.forEach((l,j)=>x.fillText(l,m,m+27+j*54));
+  x.fillStyle='#16211d';x.font=letra(44);x.textBaseline='middle';ls.forEach((l,j)=>x.fillText(l,m,m+27+j*54));x.font='600 32px system-ui,Roboto,sans-serif';x.fillStyle='#4a5650';rs.forEach((l,j)=>x.fillText(l,m,m+ls.length*54+21+j*42));x.fillStyle='#16211d';
   x.drawImage(im,0,cab,W,ih);x.font=normal(34);ds.forEach((l,j)=>x.fillText(l,m,cab+ih+m+23+j*46));x.font=normal(30);x.fillStyle='#444';
   x.fillText((n>1?`Foto ${i} de ${n}  ·  `:'')+`${fecha(f.creada)}, ${hora(f.creada)}`+(autor(t)?`  ·  ${autor(t)}`:''),m,cab+ih+dh+44);
   return{blob:await aBlob(c,.86),w:c.width,h:c.height};
