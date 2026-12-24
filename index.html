@@ -100,6 +100,10 @@ textarea.campo{resize:none;line-height:1.4;font-size:17px;padding:12px 14px}
 .abrir .marco{position:relative;display:block}
 .abrir .marco svg{position:absolute;left:40px;top:40px;width:44px;height:44px;padding:11px 9px 11px 13px;border-radius:50%;background:#000b;color:#fff}
 .dato{font-size:15px;color:var(--gris);display:flex;align-items:center;justify-content:space-between}
+#e-audios{display:flex;gap:6px;overflow-x:auto;padding:8px 10px 0;background:var(--tinta)}
+#e-audios .oir{flex:none;min-height:44px;padding:0 12px 0 4px;border-radius:22px;background:#26332e;color:#fff;gap:8px;font-size:15px}
+#e-audios .oir svg{width:32px;height:32px;padding:8px;background:#fff;color:var(--tinta)}
+#e-audios .oir small{color:#cfd8d3;margin-left:2px}
 #lienzo-caja{flex:1;min-height:0;position:relative;overflow:hidden}
 #lienzo{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
 #ayuda{position:absolute;left:50%;top:10px;transform:translateX(-50%);background:#000c;padding:6px 14px;border-radius:20px;font-size:15px;pointer-events:none;white-space:nowrap}
@@ -154,7 +158,7 @@ body.soltar::after{content:"Suelta aquí para agregar el reporte";position:fixed
 </head>
 <body>
 <section id="inicio" class="vista" hidden>
-  <header class="barra"><h1>Visit Plani<small class="ver">Versión 8.4</small></h1><button class="guardar der2 solo-pc" id="agregar-pc">Agregar reporte</button><button class="ico der2" id="menu-g" aria-label="Más opciones"><svg><use href="#i-mas3"/></svg></button></header>
+  <header class="barra"><h1>Visit Plani<small class="ver">Versión 8.5</small></h1><button class="guardar der2 solo-pc" id="agregar-pc">Agregar reporte</button><button class="ico der2" id="menu-g" aria-label="Más opciones"><svg><use href="#i-mas3"/></svg></button></header>
   <div class="vacio" id="vacio"><h2><span class="no-pc">Crea tu primer reporte</span><span class="solo-pc">Agrega tu primer reporte</span></h2><p class="no-pc">Toma fotos, graba videos y explica lo que ves. El título es opcional.</p><p class="no-pc">Todo queda guardado solo en este celular.</p><p class="solo-pc">Para traer un reporte del celular, toca <b>⋮ › Enviar a mi PC</b>, descárgalo aquí y agrégalo. También puedes arrastrarlo a esta ventana.</p><p>Solo evidencia de terreno. No fotografíes documentos.</p></div>
   <div id="buscador" hidden><input class="campo" type="search" id="buscar" placeholder="Buscar por título, fecha, nombre o texto" aria-label="Buscar reportes"><p id="sin-res" hidden>No hay reportes con ese texto.</p></div>
   <ul class="lista" id="lista"></ul>
@@ -178,6 +182,7 @@ body.soltar::after{content:"Suelta aquí para agregar el reporte";position:fixed
 <section id="editor" class="vista" hidden>
   <header class="barra"><button class="ico volver" aria-label="Volver"><svg><use href="#i-atras"/></svg></button><input id="e-titulo" aria-label="Título" maxlength="80" autocomplete="off" enterkeyhint="done"><button class="ico" id="borrar-foto" aria-label="Borrar foto"><svg><use href="#i-bas"/></svg></button></header>
   <div id="lienzo-caja"><canvas id="lienzo"></canvas><div id="ayuda" hidden></div></div>
+  <div id="e-audios" hidden></div>
   <div class="panel">
     <button id="e-desc"></button>
     <div class="herr">
@@ -411,10 +416,15 @@ function parar(){
 }
 let sonando=null;
 function callar(){if(!sonando)return;const x=sonando;sonando=null;x.el.pause();URL.revokeObjectURL(x.u);x.b.firstElementChild.outerHTML=ico('play');x.t.textContent=reloj(x.a.dur);}
+/* Al cambiar de pantalla, el audio que suena se engancha a su botón en la nueva pantalla; si no está, se detiene */
+function reenganchar(){
+  if(!sonando)return;const b=[...document.querySelectorAll('.oir[data-a]')].find(x=>x.dataset.a===sonando.a.id&&!x.closest('[hidden],dialog:not([open])'));
+  if(!b){callar();return;}sonando.b=b;sonando.t=b.querySelector('small');b.firstElementChild.outerHTML=ico('pausa');
+}
 function oir(a,b,t){
-  const mismo=sonando&&sonando.a===a;callar();if(mismo||grab)return;
+  const mismo=sonando&&sonando.a.id===a.id;callar();if(mismo||grab)return;
   const u=URL.createObjectURL(a.blob),el=new Audio(u),x=sonando={a,b,t,el,u};b.firstElementChild.outerHTML=ico('pausa');
-  el.ontimeupdate=()=>{if(sonando===x)t.textContent=reloj(Math.max(0,a.dur-el.currentTime));};
+  el.ontimeupdate=()=>{if(sonando===x)x.t.textContent=reloj(Math.max(0,a.dur-el.currentTime));};
   el.onended=()=>{if(sonando===x)callar();};el.play().catch(e=>{if(sonando===x){callar();fallo(e);}});
 }
 
@@ -435,7 +445,7 @@ let turno=0,decir='';
 async function ruta(){
   const yo=++turno;
   try{
-    await listoBD;callar();await parar();await cerrarCamara();await cerrarEditor();
+    await listoBD;await parar();await cerrarCamara();await cerrarEditor();
     const[,v,id]=location.hash.split('/');
     const f=v==='f'&&await leer('fotos',id),t=v==='t'||v==='v'?await leer('tarjetas',id):f&&await leer('tarjetas',f.tarjeta);
     if(yo!==turno)return;
@@ -446,6 +456,7 @@ async function ruta(){
     if(yo!==turno)return;
     for(const s of['inicio','tarjeta','editor','grabador'])$(s).hidden=s!==que;
     if(que==='editor')pintar();else{if(yo===turno&&que!==antes)scrollTo(0,0);document.querySelectorAll('.desc textarea').forEach(t=>t.ajustar());}
+    reenganchar();
     if(que==='tarjeta')agrandar();
     if(decir){avisar(decir);decir='';}
   }catch(e){decir='';fallo(e);}
@@ -489,7 +500,7 @@ function filaFoto(f,i){
   b.className='abrir';im.src=url(f.mini);im.alt='';b.append(im,'Foto '+(i+1));b.onclick=()=>ir('#/f/'+f.id);l.className='audios';
   audiosDe(f).forEach((a,j)=>{
     const r=document.createElement('div'),o=document.createElement('button'),x=document.createElement('button'),t=document.createElement('small');
-    r.className='audio';o.className='oir';o.innerHTML=ico('play');t.textContent=reloj(a.dur);o.append('Audio '+(j+1),t);o.onclick=()=>oir(a,o,t);
+    r.className='audio';o.className='oir';o.innerHTML=ico('play');t.textContent=reloj(a.dur);o.append('Audio '+(j+1),t);o.dataset.a=a.id;o.onclick=()=>oir(a,o,t);
     x.className='ico peligro';x.innerHTML=ico('bas');x.setAttribute('aria-label',`Borrar audio ${j+1} de foto ${i+1}`);
     x.onclick=async()=>{callar();if(!await confirmar(`¿Borrar el audio ${j+1} de la foto ${i+1}?`))return;
       try{await cambiarAudios(f.id,l=>l.filter(z=>z.id!==a.id));await ruta();}catch(e){fallo(e);}};
@@ -875,7 +886,7 @@ let ed=null,herr=null,color=COLORES[0][0];
 const L=$('lienzo'),cx=L.getContext('2d');
 async function verEditor(f,t){
   const{c}=await cargar(await original(f),2048);
-  ed={f,t,foto:c,sel:null,hist:[],cambio:false};actual=t;nAud=audiosDe(f).length;verNumAudios();verDesc();
+  ed={f,t,foto:c,sel:null,hist:[],cambio:false};actual=t;nAud=audiosDe(f).length;verNumAudios();verDesc();verAudiosFoto();
   $('e-titulo').value=t.titulo;$('e-titulo').placeholder=porDefecto(t);elegirHerr(null);
 }
 campoTitulo($('e-titulo'),()=>ed.t);
@@ -977,6 +988,12 @@ const guardarDesc=(id,v)=>cambiar('fotos',id,{desc:v}).catch(fallo);
 function verDesc(){const d=(ed.f.desc||'').trim();$('e-desc').textContent=d||'Agregar descripción';$('e-desc').classList.toggle('sin',!d);}
 $('e-desc').onclick=()=>{$('desc').value=ed.f.desc||'';$('d-desc').showModal();const t=$('desc');t.focus();t.setSelectionRange(t.value.length,t.value.length);};
 $('desc').oninput=()=>{if(!ed)return;ed.f.desc=$('desc').value;guardarDesc(ed.f.id,ed.f.desc);verDesc();};
+function verAudiosFoto(){
+  const l=audiosDe(ed.f),c=$('e-audios');c.hidden=!l.length;
+  c.replaceChildren(...l.map((a,j)=>{const o=document.createElement('button'),k=document.createElement('small');o.className='oir';o.dataset.a=a.id;
+    o.innerHTML=ico('play');k.textContent=reloj(a.dur);o.append('Audio '+(j+1),k);o.onclick=()=>oir(a,o,k);return o;}));
+}
+async function recargarAudiosFoto(){if(!ed)return;const e=ed,f=await leer('fotos',e.f.id);if(f&&ed===e){e.f.audios=f.audios;verAudiosFoto();pintar();}}
 let nAud=0;
 function verNumAudios(){$('e-audio').lastElementChild.textContent=nAud?`Audio (${nAud})`:'Audio';}
 $('e-audio').onclick=()=>{
@@ -985,7 +1002,7 @@ $('e-audio').onclick=()=>{
   grabar(ed.f.id,s=>{
     if(s!==null&&!vivo){vivo=true;nAud++;}
     $('e-parar').hidden=s===null;$('e-audio').setAttribute('aria-pressed',s!==null);
-    if(s===null)verNumAudios();else $('e-parar').innerHTML=ico('alto')+'Detener audio '+reloj(s);});
+    if(s===null){verNumAudios();recargarAudiosFoto();}else $('e-parar').innerHTML=ico('alto')+'Detener audio '+reloj(s);});
 };
 $('e-parar').onclick=()=>parar();
 $('siguiente').onclick=()=>camara(ed.t.id,true);
